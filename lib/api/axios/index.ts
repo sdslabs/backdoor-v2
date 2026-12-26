@@ -1,4 +1,4 @@
-import { API_BASE_URL, BACKEND_URL } from '@/lib/constants';
+import { BACKEND_URL } from '@/lib/constants';
 import axios, { AxiosInstance } from 'axios';
 import { createAuthenticatedServerAxios } from './server-axios';
 import { createAuthenticatedClientAxios } from './client-axios';
