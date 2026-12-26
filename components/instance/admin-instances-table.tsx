@@ -273,7 +273,7 @@ const AdminInstancesTable: React.FC = () => {
                   </TableCell>
                   <TableCell>
                     <code className="text-sm bg-muted px-2 py-1 rounded">
-                      {instance.hosted_address}:{instance.port}
+                      {instance.hosted_address}:{instance.default_port}
                     </code>
                   </TableCell>
                   <TableCell>

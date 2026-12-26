@@ -4,12 +4,11 @@ import {
   Submission,
   SubmissionResp,
 } from '@/lib/types';
-import { SUBMISSIONS } from './mock-data';
 import {
   CHALLENGE_SUBMISSIONS_TABLE_PAGE_LIMIT,
   SUBMISSIONS_TABLE_PAGE_LIMIT,
 } from '@/lib/constants';
-import { getAuthenticatedAxios, getUnauthenticatedAxios } from '../axios';
+import { getAuthenticatedAxios } from '../axios';
 
 const fetchSubmissions = async ({
   page,
@@ -19,11 +18,17 @@ const fetchSubmissions = async ({
   limit: number;
 }): Promise<{ data: Submission[]; total: number }> => {
   const axios = await getAuthenticatedAxios();
-  const response = await axios.get<SubmissionResp[]>('/info/submissions');
-  const submissions = response.data;
-
-  const skip = (page - 1) * limit;
-  let data = submissions.slice(skip, skip + limit);
+  const getPage = async (page: number) => {
+    const response = await axios.get<SubmissionResp[]>('/admin/submissions', {
+      params: { page },
+    });
+    return response.data ?? [];
+  };
+  const data = await getPage(page);
+  // Hydra returns ten rows per page and no total. Only offer a next page
+  // when it exists, including when the final page contains exactly ten rows.
+  const next = data.length === limit ? await getPage(page + 1) : [];
+  const total = (page - 1) * limit + data.length + next.length;
 
   // Convert date into readable format
   const filteredData = data.map(
@@ -36,12 +41,11 @@ const fetchSubmissions = async ({
         category: submission.category as ChallengeCategory,
         tags: submission.tags as ChallengeTag[],
         points: submission.points,
-        solvedAt: new Date(submission.submitted_at),
+        solvedAt: new Date(submission.solvedAt),
         flag: submission.flag,
         correct: submission.success,
       }) as Submission
   );
-  const total = submissions.length;
   return { data: filteredData, total };
 };
 
@@ -74,7 +78,7 @@ const fetchSubmissionsByChallenge = async ({
         category: submission.category as ChallengeCategory,
         tags: submission.tags as ChallengeTag[],
         points: submission.points,
-        solvedAt: new Date(submission.submitted_at),
+        solvedAt: new Date(submission.solvedAt),
         flag: submission.flag,
         correct: submission.success,
       }) as Submission

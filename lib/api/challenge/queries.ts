@@ -37,7 +37,7 @@ const fetchAllChallengesMetadata = async (): Promise<ChallengeMetadata[]> => {
           solveStatus: challengeData.solveStatus ? 'solved' : 'unsolved',
           isInstanced: instancedRaw === true,
           deployedStatus:
-            (challengeData.status as string) === 'Deployed'
+            (challengeData.deployedStatus ?? challengeData.status) === 'Deployed'
               ? 'deployed'
               : 'undeployed',
         };

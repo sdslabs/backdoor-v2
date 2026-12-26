@@ -22,7 +22,7 @@ export interface SubmissionResp {
   category: ChallengeCategory;
   tags: ChallengeTag[];
   points: number;
-  submitted_at: Date;
+  solvedAt: string;
   flag: string;
   success: boolean;
 }

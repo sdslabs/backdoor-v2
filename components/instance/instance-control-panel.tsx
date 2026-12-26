@@ -126,9 +126,13 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
     killMutation.isPending ||
     checkSolutionMutation.isPending;
 
+  const sshHost = process.env.NEXT_PUBLIC_SSH_HOST || instance?.hosted_address;
+  const connectionString = instance
+    ? `ssh -p ${instance.default_port} beast@${sshHost}`
+    : '';
+
   const copyConnectionString = () => {
     if (instance) {
-      const connectionString = `${instance.hosted_address}:${instance.port}`;
       navigator.clipboard.writeText(connectionString);
       setCopied(true);
       toast.success('Connection string copied!');
@@ -180,7 +184,7 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
         </div>
         <div className="flex items-center gap-2">
           <code className="flex-1 px-3 py-2 bg-background rounded text-sm font-mono text-foreground">
-            {instance.hosted_address}:{instance.port}
+            {connectionString}
           </code>
           <Button
             size="icon"

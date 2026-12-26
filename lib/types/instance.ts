@@ -4,7 +4,8 @@ export interface InstanceResponse {
   instance_id: string;
   challenge_name: string;
   hosted_address: string;
-  port: number;
+  port: number[];
+  default_port: number;
   created_at: string;
   expires_at: string;
   ttl_seconds: number;

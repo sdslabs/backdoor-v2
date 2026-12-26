@@ -18,11 +18,14 @@ export const VerifyOtpSchema = z.object({
   otp: z.string().length(6, { message: 'OTP must be 6 digits' }),
 });
 
+const PasswordSchema = z.string().refine((value) => {
+  const bytes = new TextEncoder().encode(value).length;
+  return value.trim().length > 0 && bytes >= 12 && bytes <= 128;
+}, 'Password must contain 12 to 128 bytes and cannot be blank');
+
 export const NewPasswordSchema = z
   .object({
-    newPassword: z
-      .string()
-      .min(6, { message: 'Password must be at least 6 characters' }),
+    newPassword: PasswordSchema,
     confirmPassword: z.string(),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
@@ -35,9 +38,7 @@ export const RegisterUserSchema = z
     fullName: z.string().min(3, { message: 'Full name too short' }),
     username: z.string().min(3, { message: 'Username too short' }),
     email: z.string().email({ message: 'Invalid email address' }),
-    password: z
-      .string()
-      .min(6, { message: 'Password must be at least 6 characters' }),
+    password: PasswordSchema,
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {

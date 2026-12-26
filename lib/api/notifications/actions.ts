@@ -1,8 +1,8 @@
 'use server';
 
 import { BackgroundNotificationSchema } from '@/lib/schemas/auth';
-import { getUnauthenticatedAxios } from '../axios';
-import { HTTPAuthorizeResp, HTTPPlainResp } from '@/lib/types';
+import { getAuthenticatedAxios } from '../axios';
+import { HTTPPlainResp } from '@/lib/types';
 import { AxiosError } from 'axios';
 
 interface ActionResponse {
@@ -27,7 +27,8 @@ export async function sendBackgroundNotificationsAction(
       parsed.error.flatten().fieldErrors;
     return {
       success: false,
-      // TODO: handle this a better way
+      message:
+        titleError?.[0] || descError?.[0] || 'Invalid notification input',
       errors: {
         title: titleError ? titleError[0] : '',
         desc: descError ? descError[0] : '',
@@ -36,7 +37,7 @@ export async function sendBackgroundNotificationsAction(
   }
 
   const { title, desc } = parsed.data;
-  const axiosInstance = getUnauthenticatedAxios();
+  const axiosInstance = await getAuthenticatedAxios();
   axiosInstance.defaults.headers['Content-Type'] = 'multipart/form-data';
 
   try {
@@ -50,22 +51,28 @@ export async function sendBackgroundNotificationsAction(
 
     const { message } = response.data;
 
-    return { success: true, message };
+    return {
+      success: true,
+      message: message || 'Notification sent successfully',
+    };
   } catch (error) {
-    console.error('Error sending Background notification:', error);
 
     if (error instanceof AxiosError && error.response) {
       const { data } = error.response;
+      const general =
+        data?.error || data?.message || 'Error sending background notification';
       return {
         success: false,
+        message: general,
         errors: {
-          general: data.message || 'Error sending background notification',
+          general,
         },
       };
     }
 
     return {
       success: false,
+      message: 'An unexpected error occurred',
       errors: {
         general: 'An unexpected error occurred',
       },

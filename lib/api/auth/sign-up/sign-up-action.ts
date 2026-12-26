@@ -104,7 +104,7 @@ export async function handleUserRegistration(
   try {
     RegisterUserSchema.parse(convertFormDataToRecord(formData));
     await axiosInstance.post('/auth/register', {
-      fullname: formData.get('fullname'),
+      name: formData.get('fullName'),
       username: formData.get('username'),
       password: formData.get('password'),
       email: formData.get('email'),
@@ -121,7 +121,7 @@ export async function handleUserRegistration(
         success: false,
         message: 'Failed to create user',
         errors: {
-          general: data.message,
+          general: data.error || data.message,
         },
       };
     }

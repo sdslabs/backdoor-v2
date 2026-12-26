@@ -1,0 +1,23 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        HYDRA_ORIGIN: ${HYDRA_ORIGIN:-https://hydra:5005}
+        NEXT_PUBLIC_SSH_HOST: ${NEXT_PUBLIC_SSH_HOST:-}
+    extra_hosts:
+      - "hydra:host-gateway"
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
+    environment:
+      NODE_EXTRA_CA_CERTS: /certs/hydra-ca.crt
+    volumes:
+      - "${HYDRA_CA_FILE:?Set HYDRA_CA_FILE to a readable public CA certificate}:/certs/hydra-ca.crt:ro"
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "2"

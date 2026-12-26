@@ -9,7 +9,7 @@ import axios, { AxiosInstance } from 'axios';
 export async function createAuthenticatedClientAxios(): Promise<AxiosInstance> {
   const clientAxios = axios.create({
     baseURL: API_BASE_URL,
-    timeout: 5000,
+    timeout: 120000,
   });
 
   clientAxios.interceptors.request.use((config) => {
@@ -24,7 +24,7 @@ export async function createAuthenticatedClientAxios(): Promise<AxiosInstance> {
   clientAxios.interceptors.response.use(
     (response) => response,
     (error) => {
-      if (error.response && error.response.status === 403) {
+      if (error.response && error.response.status === 401) {
         Cookies.remove('auth');
         Cookies.remove(SESSION_USERNAME_COOKIE);
         window.location.href = '/';

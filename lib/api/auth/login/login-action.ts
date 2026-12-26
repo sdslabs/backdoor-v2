@@ -59,7 +59,6 @@ export async function loginAction(
 
     return { success: true, message, role: role as UserRole };
   } catch (error) {
-    console.error('Login error:', error);
 
     if (error instanceof AxiosError && error.response) {
       const { data } = error.response;
