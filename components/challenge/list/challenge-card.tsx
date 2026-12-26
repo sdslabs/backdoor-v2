@@ -1,7 +1,6 @@
 'use client';
 
 import type {
-  ChallengeDetails,
   ChallengeMetadata,
 } from '@/lib/types/challenge';
 import { Badge } from '@/components/ui/badge';
@@ -12,7 +11,6 @@ import { useAuthStore } from '@/lib/stores/auth-store';
 import { useRouter } from 'next/navigation';
 
 const ChallengeCard: React.FC<ChallengeMetadata> = ({
-  id,
   name,
   tags,
   points,

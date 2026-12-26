@@ -14,6 +14,7 @@ interface ActionResponse {
     username?: string;
     password?: string;
     confirmPassword?: string;
+    sshKey?: string;
     general?: string;
   };
   inputs?: {
@@ -23,6 +24,7 @@ interface ActionResponse {
     username?: string;
     password?: string;
     confirmPassword?: string;
+    sshKey?: string;
   };
   message: string;
 }
@@ -37,9 +39,9 @@ export async function handleEmailStep(
 ): Promise<ActionResponse> {
   try {
     EmailSchema.parse(convertFormDataToRecord(formData));
-    console.log('Sending OTP to:', formData.get('email'));
+    const email = formData.get('email');
     await axiosInstance.post('/auth/send-otp', {
-      email: formData.get('email'),
+      email,
     });
     return createSuccessResponse('OTP sent successfully');
   } catch (err) {
@@ -47,12 +49,14 @@ export async function handleEmailStep(
       return handleZodError(err, formData);
     } else if (err instanceof AxiosError && err.response) {
       const { data } = err.response;
-      console.log(data);
       return {
         success: false,
         message: 'Failed to send OTP',
         errors: {
-          general: data.message || 'An error occurred while sending OTP',
+          general:
+            data?.error ||
+            data?.message ||
+            'An error occurred while sending OTP',
         },
       };
     }
@@ -67,8 +71,10 @@ export async function handleOtpVerification(
   try {
     OtpSchema.parse(convertFormDataToRecord(formData));
     const otp = formData.get('otp');
+    const email = formData.get('email');
     await axiosInstance.post('/auth/verify-otp', {
       otp,
+      email,
     });
     return createSuccessResponse('OTP verified successfully');
   } catch (err) {
@@ -81,7 +87,9 @@ export async function handleOtpVerification(
         message: 'Failed to verify OTP',
         errors: {
           general:
-            data.message || 'Failed to verify OTP, please try again later.',
+            data?.error ||
+            data?.message ||
+            'Failed to verify OTP, please try again later.',
         },
       };
     }
@@ -96,11 +104,11 @@ export async function handleUserRegistration(
   try {
     RegisterUserSchema.parse(convertFormDataToRecord(formData));
     await axiosInstance.post('/auth/register', {
-      fullname: formData.get('fullname'),
+      name: formData.get('fullName'),
       username: formData.get('username'),
       password: formData.get('password'),
       email: formData.get('email'),
-      'ssh-key': '',
+      'ssh-key': (formData.get('sshKey') as string) || '',
     });
     return createSuccessResponse('User registered successfully');
   } catch (err) {
@@ -108,12 +116,14 @@ export async function handleUserRegistration(
       return handleZodError(err, formData);
     } else if (err instanceof AxiosError && err.response) {
       const { data } = err.response;
-      console.log(data);
       return {
         success: false,
         message: 'Failed to create user',
         errors: {
-          general: data.message,
+          general:
+            data?.error ||
+            data?.message ||
+            'Failed to create user, please try again later.',
         },
       };
     }

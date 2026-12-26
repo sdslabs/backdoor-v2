@@ -1,4 +1,4 @@
-import { Submission, UserSolveResp } from '@/lib/types';
+import { Submission } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ColumnDef } from '@tanstack/react-table';
 import { ChevronDown } from 'lucide-react';

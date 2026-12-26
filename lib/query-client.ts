@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import {
   defaultShouldDehydrateQuery,
   isServer,
@@ -10,11 +11,10 @@ function makeQueryClient() {
     defaultOptions: {
       queries: {
         staleTime: 60 * 1000, // 60 seconds
-        retry: (failureCount, error: any) => {
+        retry: (failureCount, error) => {
           // Don't retry on 401/403 errors
           if (
-            error?.response?.status === 401 ||
-            error?.response?.status === 403
+            isAxiosError(error) && [401, 403].includes(error.response?.status ?? 0)
           ) {
             return false;
           }
