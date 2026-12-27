@@ -115,7 +115,7 @@ const ADMIN_ACTIONS: NavbarActions = {
     {
       type: 'link',
       icon: User2Icon,
-      href: '/profile',
+      href: '/dashboard/profile',
     },
   ],
 };
@@ -126,11 +126,11 @@ const Navbar: React.FC = () => {
   const { pages, sideActions } = role == 'admin' ? ADMIN_ACTIONS : USER_ACTIONS;
 
   return (
-    <div className="flex flex-row items-center py-4 gap-4 bg-background/70 backdrop-blur-md shadow-lg">
-      <h1 className="text-2xl font-display text-primary w-36 text-right pr-4">
-        backdoor
+    <div className="flex flex-wrap items-center px-4 py-3 gap-2 lg:gap-4 bg-background/70 backdrop-blur-md shadow-lg">
+      <h1 className="text-2xl font-display text-primary shrink-0 pr-4">
+        Hydra
       </h1>
-      <div className="flex flex-row items-center gap-2">
+      <div className="order-last flex w-full flex-wrap items-center gap-1 sm:gap-2 lg:order-none lg:w-auto lg:min-w-0">
         {pages.map((page) => (
           <Link href={page.href} key={page.label} prefetch>
             <Button
@@ -138,7 +138,7 @@ const Navbar: React.FC = () => {
               variant={'ghost'}
               effect={pathname === page.href ? 'underline' : 'hoverUnderline'}
               className={cn(
-                'cursor-pointer normal-case text-muted-foreground',
+                'cursor-pointer normal-case text-muted-foreground max-sm:px-2 max-sm:text-xs max-sm:[&_svg]:hidden',
                 pathname === page.href ? 'text-foreground' : ''
               )}
             >
@@ -151,7 +151,7 @@ const Navbar: React.FC = () => {
         {sideActions.map((action, index) => {
           if (action.type === 'link') {
             return (
-              <Link href={action.href} key={index}>
+              <Link href={action.href} key={index} aria-label="Profile">
                 <Button
                   size="icon"
                   variant={'navSideAction'}

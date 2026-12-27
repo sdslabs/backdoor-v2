@@ -1,4 +1,4 @@
-# Backdoor v2
+# Hydra
 
 ## Run the SadServer frontend with Docker
 

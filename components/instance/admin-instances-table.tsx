@@ -9,6 +9,8 @@ import {
   adminKillChallengeInstances,
 } from '@/lib/api/instances';
 import { AdminInstanceResponse } from '@/lib/types/instance';
+import { instanceSSHHost } from './ssh-host';
+import { MetricsDialog, TopInstances } from './metrics';
 import { InstanceTimer } from './instance-timer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -178,6 +180,7 @@ const AdminInstancesTable: React.FC = () => {
         </div>
       </div>
 
+      <TopInstances instances={instances} />
       {/* Search and Refresh */}
       <div className="flex items-center gap-4">
         <div className="relative flex-1">
@@ -273,7 +276,7 @@ const AdminInstancesTable: React.FC = () => {
                   </TableCell>
                   <TableCell>
                     <code className="text-sm bg-muted px-2 py-1 rounded">
-                      {instance.hosted_address}:{instance.default_port}
+                      {instanceSSHHost(instance)}:{instance.default_port}
                     </code>
                   </TableCell>
                   <TableCell>
@@ -294,6 +297,7 @@ const AdminInstancesTable: React.FC = () => {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
+                      <MetricsDialog instance={instance} />
                       {/* Kill user's instances */}
                       <AlertDialog>
                         <AlertDialogTrigger asChild>

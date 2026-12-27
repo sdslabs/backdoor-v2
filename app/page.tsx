@@ -11,10 +11,10 @@ const TABS = [
 
 export default function HomePage() {
   return (
-    <section className="h-screen flex flex-col items-center justify-center gap-8">
+    <section className="min-h-dvh py-8 flex flex-col items-center justify-center gap-8">
       <div className="space-y-4 text-center">
-        <h1 className="text-6xl font-display text-primary">backdoor</h1>
-        <p className="text-xl italic">For when the windows are shut</p>
+        <h1 className="text-6xl font-display text-primary">Hydra</h1>
+        <p className="text-xl italic">Diagnose and repair Linux servers</p>
       </div>
       <div className="w-full max-w-sm px-4">
         <Tabs defaultValue="login" className="w-full">

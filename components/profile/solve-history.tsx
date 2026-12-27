@@ -1,168 +1,56 @@
 'use client';
+import { useState } from 'react';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { CircleCheck } from 'lucide-react';
+import type { SolveHistory } from '@/lib/types/profile';
 
-import { CheckCircle, Shield } from 'lucide-react';
-
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
-import {
-  ctfParticipationQuery,
-  solveHistoryQuery,
-} from '@/lib/api/profile/queries';
-import { useSuspenseQuery } from '@tanstack/react-query';
-import { transformData } from './util';
-
-interface SolveHistoryComponentProps {
-  username?: string;
-}
-
-function SolveHistoryComponent({ username }: SolveHistoryComponentProps) {
-  const { data: solveHistory } = useSuspenseQuery(solveHistoryQuery(username));
-  const { data: ctfParticipation } = useSuspenseQuery(ctfParticipationQuery());
-
-  const combinedSolveHistory = transformData(
-    solveHistory || [],
-    ctfParticipation || []
-  );
-
+const date = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'UTC',
+});
+export default function History({ solves }: { solves: SolveHistory[] }) {
+  const [limit, setLimit] = useState(5);
   return (
-    <div className="border border-secondary rounded-lg px-3 text-base my-4">
-      <Accordion type="single" collapsible className="w-full h-full">
-        <AccordionItem value="history" className="border-b-0">
-          <AccordionTrigger className="text-base hover:no-underline font-bold">
-            Show solve history
-          </AccordionTrigger>
-          <AccordionContent className="px-4 pb-4 pt-0 text-base">
-            {combinedSolveHistory.map((monthGroup) => (
-              <Accordion
-                key={monthGroup.month}
-                type="single"
-                collapsible
-                defaultValue={monthGroup.month}
-                className="mb-2"
-              >
-                <AccordionItem value={monthGroup.month} className="border-b-0">
-                  <AccordionTrigger className="py-2 hover:no-underline">
-                    <div className="flex justify-between items-center w-full text-base">
-                      <span className="font-semibold">{monthGroup.month}</span>
-                      <span className="mr-4 font-bold">
-                        {monthGroup.dates.reduce(
-                          (total, date) => total + date.solves.length,
-                          0
-                        )}{' '}
-                        solves
-                      </span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pl-8 pt-0">
-                    {monthGroup.dates.map((dateGroup) => (
-                      <Accordion
-                        key={dateGroup.date}
-                        type="single"
-                        collapsible
-                        defaultValue={dateGroup.date}
-                        className="mb-2"
-                      >
-                        <AccordionItem
-                          value={dateGroup.date}
-                          className="border-b-0"
-                        >
-                          <AccordionTrigger className="py-2 text-base hover:no-underline">
-                            <div className="flex justify-between items-center w-full">
-                              <span className="font-semibold">
-                                {dateGroup.date}
-                              </span>
-                              <span className="mr-4 font-bold">
-                                {dateGroup.solves.length} solves
-                              </span>
-                            </div>
-                          </AccordionTrigger>
-                          <AccordionContent className="pl-8 pt-0">
-                            {dateGroup.solves.map((challenge) => (
-                              <Accordion
-                                key={challenge.id}
-                                type="single"
-                                collapsible
-                                className="mb-2"
-                              >
-                                <AccordionItem
-                                  value={challenge.id}
-                                  className="border-b-0"
-                                >
-                                  <AccordionTrigger className="py-2 hover:no-underline">
-                                    <div className="flex justify-between items-center w-full">
-                                      <div className="flex items-center text-primary text-xl font-bold">
-                                        {challenge.type === 'challenge' ? (
-                                          <CheckCircle
-                                            size={24}
-                                            className="mr-2 text-muted-foreground"
-                                          />
-                                        ) : (
-                                          <Shield
-                                            size={24}
-                                            className="mr-2 text-muted-foreground"
-                                          />
-                                        )}
-                                        <span className="">
-                                          {challenge.name}
-                                        </span>
-                                      </div>
-                                      <span className="text-muted-foreground text-base font-bold">
-                                        {challenge.timestamp}
-                                      </span>
-                                    </div>
-                                  </AccordionTrigger>
-                                  <AccordionContent className="pl-8 py-2 text-base font-semibold text-foreground">
-                                    {challenge.timeTaken && (
-                                      <div className="flex flex-row gap-4 mb-1">
-                                        <span>Time taken :</span>
-                                        <span className="font-bold">
-                                          {challenge.timeTaken}
-                                        </span>
-                                      </div>
-                                    )}
-                                    {challenge.flagsSubmitted !== undefined && (
-                                      <div className="flex flex-row gap-4 mb-1">
-                                        <span>Flags submitted (team) :</span>
-                                        <span className="font-bold">
-                                          {challenge.flagsSubmitted}
-                                        </span>
-                                      </div>
-                                    )}
-                                    <div className="flex flex-row gap-4 mb-1">
-                                      <span>Points gained :</span>
-                                      <span className="font-bold">
-                                        {challenge.points}
-                                      </span>
-                                    </div>
-                                    {challenge.position !== undefined && (
-                                      <div className="flex flex-row gap-4 mb-1">
-                                        <span>Position secured :</span>
-                                        <span className="font-bold">
-                                          {challenge.position}
-                                        </span>
-                                      </div>
-                                    )}
-                                  </AccordionContent>
-                                </AccordionItem>
-                              </Accordion>
-                            ))}
-                          </AccordionContent>
-                        </AccordionItem>
-                      </Accordion>
-                    ))}
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            ))}
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </div>
+    <Card className="min-w-0 gap-2 p-5">
+      <h2 className="font-semibold">Solve history</h2>
+      <ol className="divide-y">
+        {solves.slice(0, limit).map((s) => (
+          <li key={s.id} className="flex items-center gap-3 py-3 last:pb-0">
+            <CircleCheck aria-hidden className="size-4 shrink-0 text-success" />
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold [overflow-wrap:anywhere]">
+                {s.challengeName}
+              </p>
+              {Number.isFinite(s.solvedAt.getTime()) && (
+                <time
+                  dateTime={s.solvedAt.toISOString()}
+                  className="text-xs text-muted-foreground"
+                >
+                  {date.format(s.solvedAt)} UTC
+                </time>
+              )}
+            </div>
+            <span className="shrink-0 font-mono text-xs text-primary">
+              +{s.points} pts
+            </span>
+          </li>
+        ))}
+      </ol>
+      {solves.length > 5 && (
+        <Button
+          className="mt-3"
+          variant="outline"
+          size="sm"
+          onClick={() => setLimit(limit < solves.length ? limit + 10 : 5)}
+        >
+          {limit < solves.length ? 'Show more' : 'Show fewer'}
+        </Button>
+      )}
+    </Card>
   );
 }
-
-export default SolveHistoryComponent;
