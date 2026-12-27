@@ -5,8 +5,8 @@ import { Toaster } from '@/components/ui/sonner';
 import Providers from './providers';
 
 export const metadata: Metadata = {
-  title: 'Backdoor',
-  description: 'A CTF platform for everyone',
+  title: 'Hydra',
+  description: 'Hands-on Linux troubleshooting challenges by SDSLabs',
 };
 
 export default function RootLayout({

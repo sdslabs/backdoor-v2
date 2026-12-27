@@ -1,4 +1,5 @@
 export interface UserProfile {
+  solves?: SolveHistory[];
   id: string;
   username: string;
   name: string;

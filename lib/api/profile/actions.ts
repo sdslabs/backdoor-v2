@@ -61,6 +61,16 @@ function transformBackendUser(data: BackendUserResp): UserProfile {
 
   return {
     id: String(data.id),
+    solves: challenges
+      .map((ch) => ({
+        id: String(ch.id),
+        challengeId: String(ch.id),
+        challengeName: ch.name,
+        category: ch.category,
+        points: ch.points,
+        solvedAt: new Date(ch.solvedAt),
+      }))
+      .sort((a, b) => b.solvedAt.getTime() - a.solvedAt.getTime()),
     username: data.username,
     name: data.username, // backend doesn't have a display name; use username
     email: data.email,

@@ -1,38 +1,24 @@
-import {
-  UserInformation,
-  UserInformationSkeleton,
-  YearlyActivity,
-} from '@/components/profile';
-import { Suspense } from 'react';
-import { notFound } from 'next/navigation';
-
+import { Profile } from '@/components/profile';
 import { getUserProfile } from '@/lib/api/profile/actions';
+import { notFound } from 'next/navigation';
+import Link from 'next/link';
 
-interface ProfilePageProps {
-  params: Promise<{
-    username: string;
-  }>;
-}
-
-export default async function ProfilePage({ params }: ProfilePageProps) {
+export default async function ProfilePage({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}) {
   const { username } = await params;
-  // Check if the user exists
-  const userProfile = await getUserProfile(username);
-
-  // If user not found, show the not-found page
-  if (userProfile === null) {
-    notFound();
-  }
-
+  const user = await getUserProfile(username);
+  if (!user) notFound();
   return (
-    <div className="bg-background text-foreground p-6 min-h-screen">
-      {/* Profile Header */}
-      <Suspense fallback={<UserInformationSkeleton />}>
-        <UserInformation userProfile={userProfile} />
-      </Suspense>
-
-      {/* Yearly activity with solve history and points graph */}
-      <YearlyActivity username={username} />
-    </div>
+    <>
+      <header className="border-b py-3 px-4">
+        <Link href="/" className="font-display text-2xl text-primary">
+          Hydra
+        </Link>
+      </header>
+      <Profile user={user} />
+    </>
   );
 }

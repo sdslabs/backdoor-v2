@@ -1,6 +1,6 @@
 # Contribution Guide
 
-Welcome to Backdoor 🎉. This guide will help you get started with the project.
+Welcome to Hydra 🎉. This guide will help you get started with the project.
 
 - **Next.js** - frontend framework of choice.
 - **Tailwind + Shadcn** - styling choice and default component library.
