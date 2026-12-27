@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { instanceSSHHost } from './ssh-host';
 import { InstanceTimer } from './instance-timer';
 import { InstanceResponse } from '@/lib/types/instance';
 import {
@@ -126,9 +127,8 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
     killMutation.isPending ||
     checkSolutionMutation.isPending;
 
-  const sshHost = process.env.NEXT_PUBLIC_SSH_HOST || instance?.hosted_address;
   const connectionString = instance
-    ? `ssh -p ${instance.default_port} beast@${sshHost}`
+    ? `ssh -p ${instance.default_port} beast@${instanceSSHHost(instance)}`
     : '';
 
   const copyConnectionString = () => {
