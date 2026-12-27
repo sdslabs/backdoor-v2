@@ -12,6 +12,7 @@ export interface InstanceResponse {
 }
 
 export interface AdminInstanceResponse extends InstanceResponse {
+  metrics_enabled?: boolean;
   user_id: string;
   username: string;
   container_id: string;

@@ -10,6 +10,7 @@ import {
 } from '@/lib/api/instances';
 import { AdminInstanceResponse } from '@/lib/types/instance';
 import { instanceSSHHost } from './ssh-host';
+import { MetricsDialog, TopInstances } from './metrics';
 import { InstanceTimer } from './instance-timer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -179,6 +180,7 @@ const AdminInstancesTable: React.FC = () => {
         </div>
       </div>
 
+      <TopInstances instances={instances} />
       {/* Search and Refresh */}
       <div className="flex items-center gap-4">
         <div className="relative flex-1">
@@ -295,6 +297,7 @@ const AdminInstancesTable: React.FC = () => {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
+                      <MetricsDialog instance={instance} />
                       {/* Kill user's instances */}
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
