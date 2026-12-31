@@ -8,6 +8,7 @@ import { LoginSchema } from '@/lib/schemas/auth';
 import { SESSION_USERNAME_COOKIE } from '@/lib/constants';
 
 interface ActionResponse {
+  verifiedEmail?: string;
   success: boolean;
   errors?: {
     username?: string;
@@ -59,7 +60,6 @@ export async function loginAction(
 
     return { success: true, message, role: role as UserRole };
   } catch (error) {
-
     if (error instanceof AxiosError && error.response) {
       const { data } = error.response;
       return {
@@ -76,6 +76,42 @@ export async function loginAction(
       success: false,
       errors: {
         general: 'An unexpected error occurred',
+      },
+    };
+  }
+}
+
+export async function googleAction(
+  credential: string,
+  nonce: string,
+  profile?: { username: string; name: string; 'ssh-key': string }
+): Promise<ActionResponse> {
+  try {
+    const res = await getAuthAxios().post<{
+      needs_profile?: boolean;
+      email?: string;
+      username: string;
+      token: string;
+      role: UserRole;
+    }>(
+      profile ? '/auth/google/register' : '/auth/google',
+      new URLSearchParams({ credential, nonce, ...profile }),
+      { timeout: 10000 }
+    );
+    if (res.data.needs_profile)
+      return { success: true, verifiedEmail: res.data.email };
+    if (!res.data.token || !res.data.username) throw new Error();
+    const jar = await cookies();
+    jar.set('auth', res.data.token);
+    jar.set(SESSION_USERNAME_COOKIE, res.data.username);
+    return { success: true, role: res.data.role };
+  } catch (e) {
+    return {
+      success: false,
+      errors: {
+        general:
+          (e instanceof AxiosError && e.response?.data?.message) ||
+          'Google sign-in failed. Use your IITR Google account.',
       },
     };
   }

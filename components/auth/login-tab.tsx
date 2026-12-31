@@ -1,4 +1,5 @@
 'use client';
+import { GoogleLogin } from './google-login';
 
 import { useActionState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
@@ -23,28 +24,32 @@ export default function LoginTab() {
   }, [loginState, setIsLoggedIn, setRole]);
 
   return (
-    <form action={action} className="space-y-4 w-full">
-      <AuthInput
-        name="username"
-        label="Username"
-        error={loginState?.errors?.username}
-        required
-      />
-      <AuthInput
-        name="password"
-        label="Password"
-        type="password"
-        error={loginState?.errors?.password}
-        required
-      />
-      {loginState?.errors?.general && (
-        <p className="text-sm text-destructive">
-          {loginState?.errors?.general}
-        </p>
-      )}
-      <Button type="submit" className="w-full" disabled={isPending}>
-        {isPending ? <Spinner className="size-4" /> : 'Login'}
-      </Button>
-    </form>
+    <>
+      <GoogleLogin>
+        <form action={action} className="space-y-4 w-full">
+          <AuthInput
+            name="username"
+            label="Username"
+            error={loginState?.errors?.username}
+            required
+          />
+          <AuthInput
+            name="password"
+            label="Password"
+            type="password"
+            error={loginState?.errors?.password}
+            required
+          />
+          {loginState?.errors?.general && (
+            <p className="text-sm text-destructive">
+              {loginState?.errors?.general}
+            </p>
+          )}
+          <Button type="submit" className="w-full" disabled={isPending}>
+            {isPending ? <Spinner className="size-4" /> : 'Login'}
+          </Button>
+        </form>
+      </GoogleLogin>
+    </>
   );
 }

@@ -12,6 +12,7 @@ import { createAuthenticatedServerAxios } from '@/lib/api/axios/server-axios';
  * Backend user info response shape from GET /api/info/user/:username
  */
 interface BackendUserResp {
+  account?: UserProfile['account'];
   id: number;
   username: string;
   role: string;
@@ -72,7 +73,8 @@ function transformBackendUser(data: BackendUserResp): UserProfile {
       }))
       .sort((a, b) => b.solvedAt.getTime() - a.solvedAt.getTime()),
     username: data.username,
-    name: data.username, // backend doesn't have a display name; use username
+    name: data.account?.name || data.username,
+    account: data.account,
     email: data.email,
     avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(data.username)}`,
     role: data.role === 'admin' || data.role === 'author' ? 'admin' : 'user',

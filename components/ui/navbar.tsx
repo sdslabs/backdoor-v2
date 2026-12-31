@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  LogOut,
   FilePenLineIcon,
   LucideIcon,
   Medal,
@@ -122,7 +123,7 @@ const ADMIN_ACTIONS: NavbarActions = {
 
 const Navbar: React.FC = () => {
   const pathname = usePathname();
-  const { role } = useAuthStore();
+  const { role, logout } = useAuthStore();
   const { pages, sideActions } = role == 'admin' ? ADMIN_ACTIONS : USER_ACTIONS;
 
   return (
@@ -165,6 +166,16 @@ const Navbar: React.FC = () => {
             return <action.component key={index} />;
           }
         })}
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={logout}
+          title="Sign out of Hydra"
+          aria-label="Sign out"
+        >
+          <LogOut />
+          <span className="hidden sm:inline">Sign out</span>
+        </Button>
       </div>
     </div>
   );

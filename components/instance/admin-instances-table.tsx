@@ -1,7 +1,12 @@
 'use client';
+import { Operations } from './operations';
 
 import { useState } from 'react';
-import { useSuspenseQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useSuspenseQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { adminAllInstancesQuery } from '@/lib/api/instances';
 import {
   adminKillInstance,
@@ -10,7 +15,7 @@ import {
 } from '@/lib/api/instances';
 import { AdminInstanceResponse } from '@/lib/types/instance';
 import { instanceSSHHost } from './ssh-host';
-import { MetricsDialog, TopInstances } from './metrics';
+import { HydraTotals, MetricsDialog, TopInstances } from './metrics';
 import { InstanceTimer } from './instance-timer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -63,7 +68,9 @@ const AdminInstancesTable: React.FC = () => {
     },
     onError: (error: Error & { response?: { data?: { error?: string } } }) => {
       const errorMessage =
-        error.response?.data?.error || error.message || 'Failed to kill instance';
+        error.response?.data?.error ||
+        error.message ||
+        'Failed to kill instance';
       toast.error(errorMessage);
       setPendingAction(null);
     },
@@ -112,7 +119,9 @@ const AdminInstancesTable: React.FC = () => {
   const filteredInstances = instances.filter(
     (instance) =>
       instance.username.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      instance.challenge_name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      instance.challenge_name
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
       instance.instance_id.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -132,7 +141,10 @@ const AdminInstancesTable: React.FC = () => {
       acc[instance.user_id].instances.push(instance);
       return acc;
     },
-    {} as Record<string, { username: string; instances: AdminInstanceResponse[] }>
+    {} as Record<
+      string,
+      { username: string; instances: AdminInstanceResponse[] }
+    >
   );
 
   // Group instances by challenge
@@ -149,7 +161,7 @@ const AdminInstancesTable: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Stats */}
+      <Operations />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="p-4 bg-accent rounded-lg">
           <div className="flex items-center gap-3">
@@ -180,6 +192,7 @@ const AdminInstancesTable: React.FC = () => {
         </div>
       </div>
 
+      <HydraTotals />
       <TopInstances instances={instances} />
       {/* Search and Refresh */}
       <div className="flex items-center gap-4">
@@ -204,40 +217,45 @@ const AdminInstancesTable: React.FC = () => {
 
       {/* Bulk Actions */}
       <div className="flex flex-wrap gap-2">
-        {Object.entries(instancesByChallenge).map(([challengeName, instances]) => (
-          <AlertDialog key={challengeName}>
-            <AlertDialogTrigger asChild>
-              <Button variant="outline" size="sm" disabled={isLoading}>
-                <Swords className="size-3 mr-1" />
-                Kill all {challengeName} ({instances.length})
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>Kill All Challenge Instances</AlertDialogTitle>
-                <AlertDialogDescription>
-                  This will terminate all {instances.length} instances for the
-                  challenge &quot;{challengeName}&quot;. This action cannot be undone.
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={() => {
-                    setPendingAction(`challenge-${challengeName}`);
-                    killChallengeInstancesMutation.mutate(challengeName);
-                  }}
-                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                >
-                  {pendingAction === `challenge-${challengeName}` ? (
-                    <Loader2 className="size-4 animate-spin mr-2" />
-                  ) : null}
-                  Kill All
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        ))}
+        {Object.entries(instancesByChallenge).map(
+          ([challengeName, instances]) => (
+            <AlertDialog key={challengeName}>
+              <AlertDialogTrigger asChild>
+                <Button variant="outline" size="sm" disabled={isLoading}>
+                  <Swords className="size-3 mr-1" />
+                  Kill all {challengeName} ({instances.length})
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    Kill All Challenge Instances
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will terminate all {instances.length} instances for the
+                    challenge &quot;{challengeName}&quot;. This action cannot be
+                    undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => {
+                      setPendingAction(`challenge-${challengeName}`);
+                      killChallengeInstancesMutation.mutate(challengeName);
+                    }}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    {pendingAction === `challenge-${challengeName}` ? (
+                      <Loader2 className="size-4 animate-spin mr-2" />
+                    ) : null}
+                    Kill All
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )
+        )}
       </div>
 
       {/* Instances Table */}
@@ -272,7 +290,9 @@ const AdminInstancesTable: React.FC = () => {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <span className="font-medium">{instance.challenge_name}</span>
+                    <span className="font-medium">
+                      {instance.challenge_name}
+                    </span>
                   </TableCell>
                   <TableCell>
                     <code className="text-sm bg-muted px-2 py-1 rounded">
@@ -317,8 +337,10 @@ const AdminInstancesTable: React.FC = () => {
                             </AlertDialogTitle>
                             <AlertDialogDescription>
                               This will terminate all{' '}
-                              {instancesByUser[instance.user_id]?.instances.length || 0}{' '}
-                              instances for user &quot;{instance.username}&quot;.
+                              {instancesByUser[instance.user_id]?.instances
+                                .length || 0}{' '}
+                              instances for user &quot;{instance.username}
+                              &quot;.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
@@ -326,7 +348,9 @@ const AdminInstancesTable: React.FC = () => {
                             <AlertDialogAction
                               onClick={() => {
                                 setPendingAction(`user-${instance.user_id}`);
-                                killUserInstancesMutation.mutate(instance.user_id);
+                                killUserInstancesMutation.mutate(
+                                  instance.user_id
+                                );
                               }}
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             >
@@ -361,7 +385,9 @@ const AdminInstancesTable: React.FC = () => {
                             <AlertDialogAction
                               onClick={() => {
                                 setPendingAction(instance.instance_id);
-                                killInstanceMutation.mutate(instance.instance_id);
+                                killInstanceMutation.mutate(
+                                  instance.instance_id
+                                );
                               }}
                               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             >

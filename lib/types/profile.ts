@@ -1,4 +1,13 @@
+export interface Account {
+  name: string;
+  ssh_key: string;
+  provider: string;
+  created_at: string;
+  updated_at: string;
+  frozen_score: number;
+}
 export interface UserProfile {
+  account?: Account;
   solves?: SolveHistory[];
   id: string;
   username: string;

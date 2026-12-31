@@ -1,6 +1,12 @@
 import { ChallengeCategory, ChallengeTag } from './challenge';
 
-export type UserActionType = 'ban' | 'unban';
+export type UserActionType =
+  | 'ban'
+  | 'unban'
+  | 'promote'
+  | 'demote'
+  | 'archive'
+  | 'restore';
 export interface Submission {
   userId: number;
   username: string;

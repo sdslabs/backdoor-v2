@@ -6,6 +6,7 @@ export const UserStatus: Record<number, string> = {
   0: 'normal',
   1: 'ban',
   2: 'hide',
+  3: 'deactivated',
 };
 
 export interface User {

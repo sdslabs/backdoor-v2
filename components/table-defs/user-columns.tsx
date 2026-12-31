@@ -1,3 +1,4 @@
+import { ManageUser } from '../users/manage-user';
 import { ColumnDef } from '@tanstack/react-table';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ChevronDown } from 'lucide-react';
@@ -18,6 +19,7 @@ export const userColumns: ColumnDef<UserInfo>[] = [
     cell: ({ row }) => (
       <Checkbox
         checked={row.getIsSelected()}
+        disabled={!row.getCanSelect()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
         aria-label="Select row"
         className="custom-checkbox ml-4"
@@ -89,5 +91,11 @@ export const userColumns: ColumnDef<UserInfo>[] = [
       const status = row.original.status;
       return <Badge> {UserStatus[status]} </Badge>;
     },
+  },
+  { accessorKey: 'role', header: 'Role' },
+  {
+    id: 'manage',
+    header: 'Actions',
+    cell: ({ row }) => <ManageUser user={row.original} />,
   },
 ];

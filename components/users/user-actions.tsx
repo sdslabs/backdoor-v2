@@ -17,10 +17,16 @@ const UserActions = ({ table }: { table: Table<UserInfo> }) => {
 
   const modifySelectedUsersStatus = async (action: UserActionType) => {
     const selectedRows = table.getFilteredSelectedRowModel().rows;
-    const selectedUserIds = selectedRows.map((rows) => rows.original.id);
+    const selectedUserIds = selectedRows
+      .filter(
+        ({ original: u }) =>
+          u.role === 'contestant' &&
+          (action === 'ban' ? [0, 2].includes(u.status) : u.status === 1)
+      )
+      .map((rows) => rows.original.id);
 
     if (selectedUserIds.length === 0) {
-      toast.error('No users selected');
+      toast.error('No eligible users selected');
       return;
     }
     try {
@@ -55,7 +61,7 @@ const UserActions = ({ table }: { table: Table<UserInfo> }) => {
 
   return (
     <div className="bg-muted rounded-t-lg flex flex-row items-center justify-between py-3 px-4">
-      <h2 className="text-xl">Player Data</h2>
+      <h2 className="text-xl">User accounts</h2>
       <div className="flex items-center gap-2">
         <Input
           placeholder="Search by username..."

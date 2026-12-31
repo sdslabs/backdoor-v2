@@ -4,7 +4,14 @@ import { CircleCheck, Trophy, Zap } from 'lucide-react';
 import PointsTimeGraph from './points-time-graph';
 import SolveHistory from './solve-history';
 
-export default function Profile({ user }: { user: UserProfile }) {
+import { EditAccount } from './account';
+export default function Profile({
+  user,
+  editable = false,
+}: {
+  user: UserProfile;
+  editable?: boolean;
+}) {
   const { username, stats, solves } = user;
   const metrics = [
     {
@@ -52,6 +59,7 @@ export default function Profile({ user }: { user: UserProfile }) {
           </dl>
         )}
       </div>
+      {editable && <EditAccount user={user} />}
       {!solves ? (
         <Card className="p-6 text-sm">
           Profile data is unavailable. Try refreshing the page.

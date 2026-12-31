@@ -64,25 +64,30 @@ function ResourceChart({
     <section className="rounded-lg border p-4 min-w-0">
       <div className="flex justify-between gap-2 items-baseline">
         <h3 className="font-semibold">{cpu ? 'CPU' : 'Memory'}</h3>
-        <span className="text-xs text-muted-foreground">
-          {fmt(percent, 0)}% of limit
-        </span>
+        {percent != null && (
+          <span className="text-xs text-muted-foreground">
+            {fmt(percent, 0)}% of limit
+          </span>
+        )}
       </div>
       <div className="mt-1 font-mono text-lg">
         {fmt(value, cpu ? 3 : 1)}{' '}
         <span className="text-sm text-muted-foreground">
-          / {fmt(limit, cpu ? 2 : 0)} {unit}
+          {limit != null && <>/ {fmt(limit, cpu ? 2 : 0)} </>}
+          {unit}
         </span>
       </div>
-      <div className="my-2 h-1 bg-muted overflow-hidden rounded">
-        <div
-          style={{
-            width: Math.min(100, percent ?? 0) + '%',
-            backgroundColor: color,
-          }}
-          className="h-full"
-        />
-      </div>
+      {percent != null && (
+        <div className="my-2 h-1 bg-muted overflow-hidden rounded">
+          <div
+            style={{
+              width: Math.min(100, percent ?? 0) + '%',
+              backgroundColor: color,
+            }}
+            className="h-full"
+          />
+        </div>
+      )}
       <div className="h-40 text-xs">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart
@@ -309,6 +314,69 @@ export function TopInstances({
             </div>
           ))
       )}
+    </section>
+  );
+}
+
+export function HydraTotals() {
+  const totals = useQuery({
+    queryKey: ['latest-metrics', 'total'],
+    queryFn: ({ signal }) => latest('total', signal),
+    refetchInterval: 30000,
+    retry: false,
+  });
+  const p = totals.data;
+  return (
+    <section className="flex flex-wrap items-center gap-5 rounded-lg border p-4">
+      <div className="mr-auto">
+        <h2 className="font-medium">Hydra total</h2>
+        <p className="text-sm text-muted-foreground">
+          Players, checkers, controller, web, databases and monitoring
+        </p>
+      </div>
+      {totals.isError ? (
+        <span>Metrics unavailable</span>
+      ) : !p ? (
+        <span>
+          {totals.isPending ? 'Loading usage…' : 'Waiting for samples'}
+        </span>
+      ) : (
+        <div className="flex gap-5 text-sm">
+          <div>
+            CPU<div className="font-mono">{fmt(p.cpu_cores, 3)} cores</div>
+          </div>
+          <div>
+            Memory
+            <div className="font-mono">
+              {fmt(memory(p.memory_usage_bytes))} MiB
+            </div>
+          </div>
+          <div>
+            Working set
+            <div className="font-mono">
+              {fmt(memory(p.memory_working_set_bytes))} MiB
+            </div>
+          </div>
+        </div>
+      )}
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="outline" size="sm">
+            <Activity />
+            Total history
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Hydra total usage</DialogTitle>
+            <DialogDescription>
+              Combined CPU and memory use across Hydra services and all
+              challenge workloads.
+            </DialogDescription>
+          </DialogHeader>
+          <History id="total" />
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
