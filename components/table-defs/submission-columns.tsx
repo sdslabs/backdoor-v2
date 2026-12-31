@@ -1,5 +1,5 @@
 import { ColumnDef } from '@tanstack/react-table';
-import { Submission, SubmissionResp } from '@/lib/types';
+import { Submission } from '@/lib/types';
 
 export const submissionColumns: ColumnDef<Submission>[] = [
   {

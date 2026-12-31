@@ -8,7 +8,6 @@ import { loginAction } from '@/lib/api/auth/login';
 import { toast } from 'sonner';
 import { redirect } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/auth-store';
-import { Spinner } from '@/components/ui/spinner';
 
 export default function LoginTab() {
   const [loginState, action, isPending] = useActionState(loginAction, null);

@@ -1,7 +1,6 @@
 'use client';
 import React, { useActionState, useEffect } from 'react';
 import { AuthInput } from '../../ui/auth-input';
-import { Spinner } from '../../ui/spinner';
 import { Button } from '../../ui/button';
 import { sendBackgroundNotificationsAction } from '@/lib/api/notifications';
 import { toast } from 'sonner';

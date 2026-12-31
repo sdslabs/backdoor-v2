@@ -56,7 +56,7 @@ const UserActions = ({ table }: { table: Table<UserInfo> }) => {
       toast.success(
         `${action === 'ban' ? 'Banned' : 'Unbanned'} users successfully`
       );
-    } catch (err) {
+    } catch {
       toast.error(`Error ${action === 'ban' ? 'banning' : 'unbanning'} users`);
       return;
     }

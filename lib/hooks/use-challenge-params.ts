@@ -13,7 +13,7 @@ export function useChallengeParams() {
   const tag = (searchParams.get('tag') || 'all') as ChallengeTag;
   const status = (searchParams.get('status') || 'all') as ChallengeSolveStatus;
   const difficulty = (searchParams.get('difficulty') ||
-    '') as ChallengeDifficultyFilter;
+    'all') as ChallengeDifficultyFilter;
   const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1);
 
   const updateParams = (key: string, value: string) => {

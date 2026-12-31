@@ -8,7 +8,6 @@ import {
 import { handleOtpVerification } from '@/lib/api/auth/sign-up';
 import { useEmailStore } from '@/lib/stores/email-store';
 import { useStepper } from '@/components/ui/stepper';
-import { Spinner } from '@/components/ui/spinner';
 import { toast } from 'sonner';
 
 const VerifyOtp = () => {

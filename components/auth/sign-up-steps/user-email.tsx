@@ -2,7 +2,6 @@
 
 import { AuthInput } from '@/components/ui/auth-input';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { useStepper } from '@/components/ui/stepper';
 import { handleEmailStep } from '@/lib/api/auth/sign-up';
 import { useEmailStore } from '@/lib/stores/email-store';

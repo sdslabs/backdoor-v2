@@ -1,6 +1,6 @@
+import Link from 'next/link';
 import { AuthInput } from '@/components/ui/auth-input';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { useStepper } from '@/components/ui/stepper';
 import { handleUserRegistration } from '@/lib/api/auth/sign-up';
 import { useEmailStore } from '@/lib/stores/email-store';
@@ -26,9 +26,9 @@ const RegisterUser = () => {
     <div className="flex flex-col items-center w-full">
       <h2 className="text-2xl font-bold">Registration Complete</h2>
       <p className="text-sm text-muted-foreground">
-        <a className="underline" href="/">
+        <Link className="underline" href="/">
           Back to sign in
-        </a>
+        </Link>
       </p>
     </div>
   ) : (

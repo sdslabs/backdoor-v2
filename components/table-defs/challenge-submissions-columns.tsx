@@ -1,7 +1,6 @@
-import { Submission, UserSolveResp } from '@/lib/types';
+import { Submission } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ColumnDef } from '@tanstack/react-table';
-import { ChevronDown } from 'lucide-react';
 
 export const challengeSubmissionsColumns: ColumnDef<Submission>[] = [
   {
@@ -12,7 +11,7 @@ export const challengeSubmissionsColumns: ColumnDef<Submission>[] = [
     accessorKey: 'flag',
     header: () => <div className="flex items-center">Result</div>,
     cell: ({ row }) => {
-      const { correct, flag } = row.original;
+      const { correct } = row.original;
       return (
         <span
           className={cn(

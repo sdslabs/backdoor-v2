@@ -126,7 +126,7 @@ export const HintButtons: React.FC<HintButtonsProps> = ({ hints }) => {
     <>
       <TooltipProvider>
         <div className="mb-6">
-          <div className="flex items-center gap-2 mb-2">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
             <span>Hints</span>
             {hints.map((hint, index) => {
               const status = hintStatuses[hint.id];

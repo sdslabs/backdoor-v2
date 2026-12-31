@@ -1,19 +1,12 @@
 'use client';
 
-import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import {
   challengeDetailsQuery,
   manageChallengeByName,
 } from '@/lib/api/challenge';
-import {
-  DownloadIcon,
-  PenIcon,
-  PowerIcon,
-  PowerOffIcon,
-  TrashIcon,
-} from 'lucide-react';
+import {} from 'lucide-react';
 import { DifficultyRating } from '@/components/ui/difficulty-rating';
-import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';

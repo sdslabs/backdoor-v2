@@ -1,31 +1,17 @@
 'use client';
 
-import {
-  Bookmark,
-  DownloadIcon,
-  CheckCircle2,
-  Loader2,
-  AlertCircle,
-} from 'lucide-react';
+import { DownloadIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { DifficultyRating } from '@/components/ui/difficulty-rating';
-import {
-  useSuspenseQuery,
-  useQuery,
-  useMutation,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { useSuspenseQuery, useQuery } from '@tanstack/react-query';
 import { challengeDownloadAssets, challengeQuery } from '@/lib/api/challenge';
 import { HintButtons } from '@/components/challenge/details/hint-button-with-modal';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { submissionsByChallengeTableQuery } from '@/lib/api/submissions';
 import { InstanceControlPanel } from './instance-control-panel';
-import {
-  userInstanceByChallengeQuery,
-  checkSolution,
-} from '@/lib/api/instances';
+import { userInstanceByChallengeQuery } from '@/lib/api/instances';
 import { toast } from 'sonner';
 
 const InstanceChallengeModalContent: React.FC<{ challengeName: string }> = ({
@@ -40,7 +26,7 @@ const InstanceChallengeModalContent: React.FC<{ challengeName: string }> = ({
   } = useQuery({
     ...submissionsByChallengeTableQuery({
       challengeId: challenge.id,
-      limit: 1000,
+      limit: Number.MAX_SAFE_INTEGER,
     }),
     enabled: tab === 'solvers',
   });

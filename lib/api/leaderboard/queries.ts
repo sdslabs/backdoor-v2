@@ -101,7 +101,7 @@ export const leaderboardGraphQuery = () => {
 
 export const leaderboardTableQuery = ({
   page = 1,
-  limit,
+  limit = 25,
 }: {
   page?: number;
   limit?: number;

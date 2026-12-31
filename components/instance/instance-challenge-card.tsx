@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge } from '@/components/ui/badge';
-import { DifficultyRating } from '@/components/ui/difficulty-rating';
+
 import { SolveStatusIcon } from '@/components/ui/solve-status-icon';
 import { InstanceTimer } from './instance-timer';
 import { InstanceResponse } from '@/lib/types/instance';
@@ -38,14 +38,17 @@ const InstanceChallengeCard: React.FC<InstanceChallengeCardProps> = ({
           <h3 className="text-foreground font-display text-xl [overflow-wrap:anywhere]">
             {name}
           </h3>
-          <SolveStatusIcon status={solveStatus} />
+          <span className="inline-flex gap-1 items-center text-xs capitalize">
+            <SolveStatusIcon status={solveStatus} />
+            {solveStatus}
+          </span>
         </div>
         <div className="flex items-center">
           <span className="whitespace-nowrap pr-2 border-r border-muted-foreground text-sm">
             {points} points
           </span>
           <span className="pl-2">
-            <DifficultyRating difficulty={difficulty} />
+            <span className="capitalize text-sm">{difficulty}</span>
           </span>
         </div>
       </div>

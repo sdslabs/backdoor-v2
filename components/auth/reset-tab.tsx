@@ -15,8 +15,6 @@ import {
   initialState,
 } from '@/lib/api/auth/reset-password';
 
-import { Spinner } from '@/components/ui/spinner';
-
 export default function ResetTab() {
   const [state, formAction, isPending] = useActionState(
     handleResetPasswordStep,

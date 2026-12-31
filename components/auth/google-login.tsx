@@ -1,8 +1,13 @@
 'use client';
-import { useState, useEffect, useRef, type ReactNode } from 'react';
+import {
+  useCallback,
+  useState,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from 'react';
 import { Button } from '@/components/ui/button';
 import { AuthInput } from '@/components/ui/auth-input';
-import { Spinner } from '@/components/ui/spinner';
 import { googleAction } from '@/lib/api/auth/login';
 import { useAuthStore } from '@/lib/stores/auth-store';
 import { getAuthAxios } from '@/lib/api/axios';
@@ -11,7 +16,14 @@ const pending = 'hydra-google-request';
 function start(client: string) {
   const state = crypto.randomUUID(),
     nonce = crypto.randomUUID();
-  sessionStorage.setItem(pending, JSON.stringify({ state, nonce }));
+  sessionStorage.setItem(
+    pending,
+    JSON.stringify({
+      state,
+      nonce,
+      page: new URLSearchParams(location.search).get('continue'),
+    })
+  );
   const params = new URLSearchParams({
     client_id: client,
     redirect_uri: location.origin + '/',
@@ -30,40 +42,40 @@ export function GoogleLogin({ children }: { children: ReactNode }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [email, setEmail] = useState('');
+  const destination = useRef('/dashboard');
   const identity = useRef<{ credential: string; nonce: string } | null>(null);
   const { setRole, setIsLoggedIn } = useAuthStore();
-  async function submit(profile?: {
-    name: string;
-    username: string;
-    'ssh-key': string;
-  }) {
-    if (!identity.current) return;
-    setBusy(true);
-    setError('');
-    try {
-      const result = await googleAction(
-        identity.current.credential,
-        identity.current.nonce,
-        profile
-      );
-      if (!result.success) {
-        setError(result.errors?.general || 'Please sign in again.');
-        return;
+  const submit = useCallback(
+    async (profile?: { name: string; username: string; 'ssh-key': string }) => {
+      if (!identity.current) return;
+      setBusy(true);
+      setError('');
+      try {
+        const result = await googleAction(
+          identity.current.credential,
+          identity.current.nonce,
+          profile
+        );
+        if (!result.success) {
+          setError(result.errors?.general || 'Please sign in again.');
+          return;
+        }
+        if (result.verifiedEmail) {
+          setEmail(result.verifiedEmail);
+          return;
+        }
+        identity.current = null;
+        setRole(result.role);
+        setIsLoggedIn(true);
+        location.replace(destination.current);
+      } catch {
+        setError('Google sign-in unavailable. Please try again.');
+      } finally {
+        setBusy(false);
       }
-      if (result.verifiedEmail) {
-        setEmail(result.verifiedEmail);
-        return;
-      }
-      identity.current = null;
-      setRole(result.role);
-      setIsLoggedIn(true);
-      location.replace('/dashboard');
-    } catch {
-      setError('Google sign-in unavailable. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  }
+    },
+    [setIsLoggedIn, setRole]
+  );
   useEffect(() => {
     const ctl = new AbortController();
     getAuthAxios()
@@ -85,12 +97,22 @@ export function GoogleLogin({ children }: { children: ReactNode }) {
       )
         setError('Google sign-in cancelled or expired. Please try again.');
       else {
+        if (
+          [
+            '/dashboard/challenge',
+            '/dashboard/instances',
+            '/dashboard/profile',
+            '/dashboard/leaderboard',
+            '/profile',
+          ].includes(request.page)
+        )
+          destination.current = request.page;
         identity.current = { credential, nonce: request.nonce };
         void submit();
       }
     }
     return () => ctl.abort();
-  }, []);
+  }, [submit]);
   const message = error && (
     <p role="alert" className="text-sm text-destructive">
       {error}
