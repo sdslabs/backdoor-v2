@@ -91,9 +91,9 @@ export function StepperProgress({
       className={cn('flex flex-row gap-2 items-center', className)}
       {...props}
     >
-      <Progress value={progress} className="h-2" />
+      <Progress value={Math.min(progress, 100)} className="h-2" />
       <span className="text-sm text-secondary-foreground">
-        {currentStep + 1}/{totalSteps}
+        {Math.min(totalSteps, currentStep + 1)}/{totalSteps}
       </span>
     </div>
   );

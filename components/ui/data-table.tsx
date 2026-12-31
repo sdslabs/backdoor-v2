@@ -33,6 +33,13 @@ export function DataTable<T>({ table }: DataTableProps<T>) {
         ))}
       </TableHeader>
       <TableBody>
+        {!table.getRowModel().rows.length && (
+          <TableRow>
+            <TableCell colSpan={table.getVisibleLeafColumns().length}>
+              No matching records. Clear filters or choose another page.
+            </TableCell>
+          </TableRow>
+        )}
         {table.getRowModel().rows.map((row) => (
           <TableRow
             key={row.id}

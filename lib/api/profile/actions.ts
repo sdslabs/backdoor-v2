@@ -161,14 +161,10 @@ async function fetchUserProfileFromBackend(
     return transformBackendUser(data);
   } catch (err: unknown) {
     const axiosError = err as { response?: { status?: number } };
-    if (
-      axiosError?.response?.status === 404 ||
-      axiosError?.response?.status === 500
-    ) {
+    if (axiosError?.response?.status === 404) {
       return null;
     }
-    console.error('Error fetching user profile from backend:', err);
-    return null;
+    throw new Error('Profile temporarily unavailable');
   }
 }
 
@@ -194,29 +190,7 @@ export async function resolveCurrentUserProfile(): Promise<UserProfile | null> {
     return profile;
   }
 
-  // Fallback: return a minimal profile from JWT data
-  return {
-    id: username,
-    username,
-    name: username,
-    email: `${username}@example.com`,
-    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(username)}`,
-    role: 'user',
-    createdAt: new Date(),
-    lastActive: new Date(),
-    bio: '',
-    socialLinks: {},
-    stats: {
-      totalPoints: 0,
-      rank: 0,
-      totalSolves: 0,
-      totalChallenges: 0,
-      solveRate: 0,
-      averageTimeToSolve: 0,
-      favoriteCategory: 'N/A',
-      categories: {},
-    },
-  };
+  throw new Error('Profile unavailable');
 }
 
 export async function getCurrentUser(): Promise<UserProfile> {

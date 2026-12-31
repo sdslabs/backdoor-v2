@@ -10,12 +10,12 @@ export const EmailSchema = z.object({
 });
 
 export const OtpSchema = z.object({
-  otp: z.string().length(6, { message: 'OTP must be 6 digits' }),
+  otp: z.string().regex(/^[0-9]{6}$/, { message: 'OTP must be 6 digits' }),
 });
 
 export const VerifyOtpSchema = z.object({
   email: z.string().email({ message: 'Invalid email address' }),
-  otp: z.string().length(6, { message: 'OTP must be 6 digits' }),
+  otp: z.string().regex(/^[0-9]{6}$/, { message: 'OTP must be 6 digits' }),
 });
 
 const PasswordSchema = z.string().refine((value) => {

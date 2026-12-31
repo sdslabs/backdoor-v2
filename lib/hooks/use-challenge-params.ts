@@ -11,19 +11,14 @@ export function useChallengeParams() {
 
   const name = searchParams.get('name');
   const tag = (searchParams.get('tag') || 'all') as ChallengeTag;
-  const status = (searchParams.get('status') ||
-    'unsolved') as ChallengeSolveStatus;
+  const status = (searchParams.get('status') || 'all') as ChallengeSolveStatus;
   const difficulty = (searchParams.get('difficulty') ||
     '') as ChallengeDifficultyFilter;
-  const page = parseInt(searchParams.get('page') || '1');
+  const page = Math.max(1, parseInt(searchParams.get('page') || '1') || 1);
 
   const updateParams = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
-    if (key === 'tag') {
-      params.set('status', 'unsolved');
-      params.delete('difficulty');
-      params.delete('page');
-    }
+    if (key !== 'page') params.delete('page');
     params.set(key, value);
     router.push(`?${params.toString()}`);
   };

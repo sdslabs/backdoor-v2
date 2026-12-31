@@ -23,21 +23,26 @@ const UserEmail = () => {
 
   return (
     <form action={formAction} className="space-y-4 mx-auto">
+      <p className="text-sm text-muted-foreground">
+        For eligible local accounts. We’ll email a six-digit code.
+      </p>
       <AuthInput
         name="email"
         label="Email"
         type="text"
-        placeholder="Enter your email"
+        placeholder="you@example.org"
         error={state?.errors?.email}
         defaultValue={state?.inputs?.email}
         required
         onChange={(e) => setEmail(e.target.value)}
       />
       {state?.errors?.general && (
-        <p className="text-sm text-destructive">{state.errors.general}</p>
+        <p role="alert" className="text-sm text-destructive">
+          {state.errors.general}
+        </p>
       )}
       <Button type="submit" disabled={isPending} className="w-full">
-        {isPending ? <Spinner className="size-4" /> : 'Send OTP'}
+        {isPending ? 'Working…' : 'Email me a code'}
       </Button>
     </form>
   );

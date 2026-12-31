@@ -24,7 +24,15 @@ export default function History({ solves }: { solves: SolveHistory[] }) {
             <CircleCheck aria-hidden className="size-4 shrink-0 text-success" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold [overflow-wrap:anywhere]">
-                {s.challengeName}
+                <a
+                  className="underline"
+                  href={
+                    '/dashboard/challenge?instance=' +
+                    encodeURIComponent(s.challengeName)
+                  }
+                >
+                  {s.challengeName}
+                </a>
               </p>
               {Number.isFinite(s.solvedAt.getTime()) && (
                 <time

@@ -2,10 +2,18 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith('/dashboard')) {
+  if (
+    request.nextUrl.pathname.startsWith('/dashboard') ||
+    request.nextUrl.pathname === '/profile'
+  ) {
     const token = request.cookies.get('auth')?.value;
     if (!token) {
-      return NextResponse.redirect(new URL('/', request.url));
+      return NextResponse.redirect(
+        new URL(
+          '/?continue=' + encodeURIComponent(request.nextUrl.pathname),
+          request.url
+        )
+      );
     }
   }
 
@@ -20,5 +28,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/'],
+  matcher: ['/profile', '/dashboard/:path*', '/'],
 };

@@ -74,6 +74,10 @@ export default function Profile({
         </Card>
       ) : (
         <div className="grid items-start gap-4 lg:grid-cols-[1.1fr_1fr]">
+          <p>
+            {solves.length} solves ·{' '}
+            {solves.reduce((sum, s) => sum + s.points, 0)} points from solves
+          </p>
           <PointsTimeGraph solves={solves} />
           <SolveHistory solves={solves} />
         </div>

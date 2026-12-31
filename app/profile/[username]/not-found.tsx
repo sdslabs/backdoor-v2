@@ -6,6 +6,9 @@ export default function UserNotFound() {
         <p className="text-xl mb-6">
           Sorry, we couldn&apos;t find a user with that username.
         </p>
+        <a href="/" className="underline">
+          Return to Hydra
+        </a>
       </div>
     </div>
   );

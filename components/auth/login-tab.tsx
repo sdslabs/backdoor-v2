@@ -19,7 +19,19 @@ export default function LoginTab() {
       toast.success('Login successful!');
       setIsLoggedIn(true);
       setRole(loginState.role);
-      redirect('/dashboard');
+      const target = new URLSearchParams(location.search).get('continue');
+      redirect(
+        target &&
+          [
+            '/dashboard/challenge',
+            '/dashboard/instances',
+            '/dashboard/profile',
+            '/dashboard/leaderboard',
+            '/profile',
+          ].includes(target)
+          ? target
+          : '/dashboard'
+      );
     }
   }, [loginState, setIsLoggedIn, setRole]);
 
@@ -35,18 +47,19 @@ export default function LoginTab() {
           />
           <AuthInput
             name="password"
+            autoComplete="current-password"
             label="Password"
             type="password"
             error={loginState?.errors?.password}
             required
           />
           {loginState?.errors?.general && (
-            <p className="text-sm text-destructive">
+            <p role="alert" className="text-sm text-destructive">
               {loginState?.errors?.general}
             </p>
           )}
           <Button type="submit" className="w-full" disabled={isPending}>
-            {isPending ? <Spinner className="size-4" /> : 'Login'}
+            {isPending ? 'Working…' : 'Login'}
           </Button>
         </form>
       </GoogleLogin>

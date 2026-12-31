@@ -14,7 +14,12 @@ const PAGE_SIZE = 12;
 
 const ChallengeList = () => {
   const { data: challenges } = useSuspenseQuery(allChallengesMetadataQuery());
-  const { data: userInstances } = useQuery({
+  const {
+    data: userInstances,
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
     ...userInstancesQuery(),
     refetchInterval: 30000,
   });
@@ -42,9 +47,20 @@ const ChallengeList = () => {
     }
   );
 
+  if (isPending) return <p role="status">Checking active instances…</p>;
+  if (isError)
+    return (
+      <button onClick={() => refetch()}>
+        Instance status unavailable · Retry
+      </button>
+    );
+  const current = Math.min(
+    page,
+    Math.max(1, Math.ceil(filteredChallenges.length / PAGE_SIZE))
+  );
   const paginatedChallenges = filteredChallenges?.slice(
-    (Number(page) - 1) * PAGE_SIZE,
-    Number(page) * PAGE_SIZE
+    (current - 1) * PAGE_SIZE,
+    current * PAGE_SIZE
   );
 
   const totalPages = Math.ceil((filteredChallenges?.length || 0) / PAGE_SIZE);
@@ -52,14 +68,20 @@ const ChallengeList = () => {
   const handleChallengeClick = (challengeName: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set('instance', challengeName);
-    router.push(`?${params.toString()}`, { scroll: false });
+    router.replace(`?${params.toString()}`, { scroll: false });
   };
 
   if (filteredChallenges?.length === 0) {
     return (
       <div className="col-span-full">
         <div className="text-center text-muted-foreground">
-          No challenges found :(
+          No challenges match.{' '}
+          <button
+            className="underline"
+            onClick={() => router.replace(window.location.pathname)}
+          >
+            Clear filters
+          </button>
         </div>
       </div>
     );
@@ -67,6 +89,9 @@ const ChallengeList = () => {
 
   return (
     <>
+      <p role="status" className="mb-2 text-sm text-muted-foreground">
+        {filteredChallenges.length} matching · Page {current}
+      </p>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 py-1">
         {paginatedChallenges?.map((challenge, i) => (
           <InstanceChallengeCard

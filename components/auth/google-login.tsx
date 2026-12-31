@@ -147,7 +147,7 @@ export function GoogleLogin({ children }: { children: ReactNode }) {
         </p>
         {message}
         <Button type="submit" className="w-full" disabled={busy}>
-          {busy ? <Spinner /> : 'Finish signup'}
+          {busy ? 'Saving…' : 'Finish signup'}
         </Button>
         <Button
           className="w-full"
@@ -160,32 +160,43 @@ export function GoogleLogin({ children }: { children: ReactNode }) {
             setError('');
           }}
         >
-          Use a different account
+          Back to sign in
         </Button>
       </form>
     );
   return (
     <>
-      {(client || busy) && (
+      {
         <div className="space-y-3 mb-5">
           <Button
             size="lg"
             className="w-full"
-            disabled={busy}
+            disabled={busy || !client}
             type="button"
             onClick={() => start(client)}
           >
-            {busy ? <Spinner /> : 'Sign in with Google'}
+            {busy
+              ? 'Signing in…'
+              : client
+                ? 'Sign in with Google'
+                : error
+                  ? 'Google unavailable'
+                  : 'Loading Google…'}
           </Button>
           <p className="text-center text-sm text-muted-foreground">
-            IIT Roorkee Workspace accounts only
+            Students · Use your IIT Roorkee Workspace account
           </p>
           <div className="border-t pt-2 text-xs text-muted-foreground">
-            Admin and test accounts
+            Local sign-in · Admin and test accounts
           </div>
         </div>
-      )}
+      }
       {message}
+      {!client && error && (
+        <button onClick={() => location.reload()} className="underline">
+          Retry Google sign-in
+        </button>
+      )}
       {!busy && children}
     </>
   );

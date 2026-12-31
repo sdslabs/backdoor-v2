@@ -32,9 +32,9 @@ const ChallengePage = async () => {
   await queryClient.prefetchQuery(allChallengesMetadataQuery());
 
   return (
-    <div className="flex flex-row gap-8 w-full">
+    <div className="flex flex-col md:flex-row gap-3 md:gap-8 w-full">
       <ChallengeTagsSidebar />
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         <ChallengeHeader />
         <Suspense fallback={<ChallengeListSkeleton />}>
           <HydrationBoundary state={dehydrate(queryClient)}>

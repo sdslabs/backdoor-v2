@@ -2,6 +2,7 @@
 
 import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { AuthInput } from '@/components/ui/auth-input';
 import {
   InputOTP,
@@ -29,41 +30,26 @@ export default function ResetTab() {
 
   return (
     <div className="flex flex-col items-center w-full">
-      <div className="h-16 mb-6">
-        <div className="flex justify-between items-center gap-12 relative">
-          {steps.map((step, index) => (
-            <div
-              key={step}
-              className="relative flex items-center justify-center"
-            >
-              <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center border-2 font-semibold transition-all duration-300 ease-in-out transform ${
-                  index === activeStep
-                    ? 'border-primary bg-primary text-white shadow-lg scale-110'
-                    : index < activeStep
-                      ? 'border-primary bg-primary text-white'
-                      : 'border-muted-foreground bg-transparent text-muted-foreground'
-                }`}
-              >
-                {index + 1}
-              </div>
-
-              {index < steps.length - 1 && (
-                <div
-                  className={`absolute left-full top-1/2 w-12 h-1 transform -translate-y-1/2 transition-all duration-300 rounded-md ${
-                    index < activeStep ? 'bg-primary' : 'bg-muted-foreground'
-                  }`}
-                />
-              )}
-            </div>
-          ))}
-        </div>
+      <div className="w-full mb-4">
+        <Progress value={Math.min(100, ((activeStep + 1) * 100) / 3)} />
+        <p className="text-sm">
+          {
+            [
+              '1/3 · Email',
+              '2/3 · Verify code',
+              '3/3 · New password',
+              'Complete',
+            ][activeStep]
+          }
+        </p>
       </div>
-
       {/* Fixed height container for the form content */}
       <div className="min-h-[280px] max-w-xs w-full">
         {activeStep === 0 && (
           <form action={formAction} className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              For eligible local accounts. We’ll email a six-digit code.
+            </p>
             <AuthInput
               name="email"
               label="Email"
@@ -72,12 +58,12 @@ export default function ResetTab() {
               required
             />
             {state.errors?.general && (
-              <p className="text-sm text-destructive">
+              <p role="alert" className="text-sm text-destructive">
                 {state.errors.general[0]}
               </p>
             )}
             <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? <Spinner className="size-4" /> : 'Send OTP'}
+              {isPending ? 'Working…' : 'Email me a code'}
             </Button>
           </form>
         )}
@@ -88,7 +74,20 @@ export default function ResetTab() {
             className="space-y-4 flex flex-col items-center"
           >
             <input type="hidden" name="email" value={state.email || ''} />
-            <InputOTP maxLength={6} name="otp">
+            <p>Enter the six-digit code sent to {state.email}</p>
+            <button type="button" className="underline" onClick={resetSteps}>
+              Change email or request another code
+            </button>
+            <InputOTP
+              aria-label="Verification code"
+              pattern="[0-9]*"
+              minLength={6}
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              maxLength={6}
+              name="otp"
+            >
               <InputOTPGroup>
                 {[...Array(6)].map((_, i) => (
                   <InputOTPSlot key={i} index={i} />
@@ -96,17 +95,17 @@ export default function ResetTab() {
               </InputOTPGroup>
             </InputOTP>
             {state.errors?.otp && (
-              <p className="text-sm text-destructive mt-2">
+              <p role="alert" className="text-sm text-destructive mt-2">
                 {state.errors.otp[0]}
               </p>
             )}
             {state.errors?.general && (
-              <p className="text-sm text-destructive">
+              <p role="alert" className="text-sm text-destructive">
                 {state.errors.general[0]}
               </p>
             )}
             <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? <Spinner className="size-4" /> : 'Verify OTP'}
+              {isPending ? 'Working…' : 'Verify code'}
             </Button>
           </form>
         )}
@@ -115,7 +114,7 @@ export default function ResetTab() {
           <form action={formAction} className="space-y-4">
             <AuthInput
               name="newPassword"
-              label="New Password"
+              label="New password · 12–128 bytes"
               type="password"
               error={state.errors?.newPassword?.[0]}
               required
@@ -128,12 +127,12 @@ export default function ResetTab() {
               required
             />
             {state.errors?.general && (
-              <p className="text-sm text-destructive">
+              <p role="alert" className="text-sm text-destructive">
                 {state.errors.general[0]}
               </p>
             )}
             <Button type="submit" className="w-full" disabled={isPending}>
-              {isPending ? <Spinner className="size-4" /> : 'Reset Password'}
+              {isPending ? 'Working…' : 'Reset Password'}
             </Button>
           </form>
         )}
@@ -141,7 +140,7 @@ export default function ResetTab() {
         {activeStep === steps.length && (
           <div className="text-center space-y-4">
             <h2 className="text-sm">Password reset successfully!</h2>
-            <Button onClick={resetSteps}>Reset</Button>
+            <Button onClick={resetSteps}>Back to sign in</Button>
           </div>
         )}
       </div>

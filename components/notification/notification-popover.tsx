@@ -139,7 +139,13 @@ export default function NotificationPopover() {
   return (
     <Popover onOpenChange={fetchRecentNotificationsHandler}>
       <PopoverTrigger asChild className="relative cursor-pointer">
-        <Button size="icon" variant={'navSideAction'} className="rounded-lg">
+        <Button
+          aria-label="Notifications"
+          title="Notifications"
+          size="icon"
+          variant={'navSideAction'}
+          className="rounded-lg"
+        >
           <Bell className="size-4" />
           {hasNew && (
             <span className="absolute top-2 right-2 h-2 w-2 bg-highlight rounded-full" />

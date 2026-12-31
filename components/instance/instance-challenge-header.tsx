@@ -28,26 +28,28 @@ const InstanceChallengeHeader: React.FC = () => {
   const activeInstanceCount = userInstances?.length || 0;
 
   return (
-    <div className="flex items-center justify-between mb-6">
-      <div className="flex items-center gap-4">
+    <div className="flex flex-wrap gap-2 items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-2xl font-bold">Instances</h2>
         <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20">
           <Server className="size-4 text-primary" />
           <span className="text-sm font-medium text-primary">
-            {activeInstanceCount} active
+            {userInstances
+              ? activeInstanceCount + ' active overall'
+              : 'Status pending'}
           </span>
         </div>
       </div>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-2">
         <Select
           value={status || 'all'}
           onValueChange={(value) => updateStatus(value as ChallengeSolveStatus)}
         >
-          <SelectTrigger className="w-32">
+          <SelectTrigger aria-label="Status" className="w-32">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="all">All statuses</SelectItem>
             <SelectItem value="solved">Solved</SelectItem>
             <SelectItem value="unsolved">Unsolved</SelectItem>
           </SelectContent>
@@ -58,11 +60,11 @@ const InstanceChallengeHeader: React.FC = () => {
             updateDifficulty(value as ChallengeDifficulty | 'all')
           }
         >
-          <SelectTrigger className="w-32">
+          <SelectTrigger aria-label="Difficulty" className="w-32">
             <SelectValue placeholder="Difficulty" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="all">Any difficulty</SelectItem>
             <SelectItem value="easy">Easy</SelectItem>
             <SelectItem value="medium">Medium</SelectItem>
             <SelectItem value="hard">Hard</SelectItem>

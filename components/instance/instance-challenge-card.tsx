@@ -26,20 +26,22 @@ const InstanceChallengeCard: React.FC<InstanceChallengeCardProps> = ({
   const hasActiveInstance = instance && instance.instance_id;
 
   return (
-    <div
-      className="p-6 bg-accent rounded-xl flex flex-col gap-4 cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all"
+    <button
+      type="button"
+      data-task={name}
+      className="text-left min-w-0 p-4 bg-accent rounded-xl flex flex-col gap-4 cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all"
       onClick={onClick}
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3">
-          <h3 className="text-foreground font-display text-2xl line-clamp-1">
+          <h3 className="text-foreground font-display text-xl [overflow-wrap:anywhere]">
             {name}
           </h3>
           <SolveStatusIcon status={solveStatus} />
         </div>
         <div className="flex items-center">
-          <span className="pr-2 border-r border-muted-foreground text-sm">
+          <span className="whitespace-nowrap pr-2 border-r border-muted-foreground text-sm">
             {points} points
           </span>
           <span className="pl-2">
@@ -59,7 +61,7 @@ const InstanceChallengeCard: React.FC<InstanceChallengeCardProps> = ({
         >
           {hasActiveInstance ? (
             <>
-              <Server className="size-3 animate-pulse" />
+              <Server className="size-3 " />
               <span>Running</span>
               <span className="mx-1">•</span>
               <InstanceTimer
@@ -70,14 +72,14 @@ const InstanceChallengeCard: React.FC<InstanceChallengeCardProps> = ({
           ) : (
             <>
               <Play className="size-3" />
-              <span>Instance Required</span>
+              <span>Open to start</span>
             </>
           )}
         </div>
       </div>
 
       {/* Footer */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-wrap gap-2 justify-between items-center">
         <div className="flex gap-2 flex-wrap">
           {tags.map((tag) => (
             <Badge key={tag}>{tag}</Badge>
@@ -85,7 +87,7 @@ const InstanceChallengeCard: React.FC<InstanceChallengeCardProps> = ({
         </div>
         <p className="text-accent-foreground text-sm">{solvesNumber} solves</p>
       </div>
-    </div>
+    </button>
   );
 };
 

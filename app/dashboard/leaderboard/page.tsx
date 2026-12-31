@@ -25,6 +25,9 @@ const Leaderboard = async () => {
 
   return (
     <section className="flex flex-col gap-8">
+      <a href="#rankings" className="underline">
+        Jump to rankings
+      </a>
       <HydrationBoundary state={dehydratedState}>
         <Suspense fallback={<LeaderboardGraphSkeleton />}>
           <LeaderboardGraph />

@@ -47,7 +47,9 @@ const fetchLeaderboardTable = async ({
         page,
       },
     });
-    console.log('Leaderboard response:', res.data);
+    const next = (
+      await axios.get('/info/leaderboard', { params: { page: page + 1 } })
+    ).data;
 
     // Transform API response to match expected LeaderboardEntry structure
     const transformedEntries: LeaderboardEntry[] = (res.data || []).map(
@@ -66,7 +68,9 @@ const fetchLeaderboardTable = async ({
 
     const transformedData = {
       data: transformedEntries,
-      total: transformedEntries.length,
+      total: next?.length
+        ? page * 25 + 1
+        : (page - 1) * 25 + transformedEntries.length,
     };
 
     return transformedData;

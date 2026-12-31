@@ -15,6 +15,14 @@ const UserActions = ({ table }: { table: Table<UserInfo> }) => {
 
   type UserActionType = 'ban' | 'unban';
 
+  const eligible = (action: UserActionType) =>
+    table
+      .getFilteredSelectedRowModel()
+      .rows.filter(
+        ({ original: u }) =>
+          u.role === 'contestant' &&
+          (action === 'ban' ? [0, 2].includes(u.status) : u.status === 1)
+      );
   const modifySelectedUsersStatus = async (action: UserActionType) => {
     const selectedRows = table.getFilteredSelectedRowModel().rows;
     const selectedUserIds = selectedRows
@@ -29,6 +37,20 @@ const UserActions = ({ table }: { table: Table<UserInfo> }) => {
       toast.error('No eligible users selected');
       return;
     }
+    if (
+      !window.confirm(
+        (action === 'ban' ? 'Ban ' : 'Unban ') +
+          selectedUserIds.length +
+          ' accounts? ' +
+          eligible(action)
+            .map((r) => r.original.username)
+            .join(', ') +
+          ' · ' +
+          (selectedRows.length - selectedUserIds.length) +
+          ' ineligible rows skipped. Only filtered selections are affected.'
+      )
+    )
+      return;
     try {
       await mutateUserStatus({ userIds: selectedUserIds, action });
       toast.success(
@@ -36,6 +58,7 @@ const UserActions = ({ table }: { table: Table<UserInfo> }) => {
       );
     } catch (err) {
       toast.error(`Error ${action === 'ban' ? 'banning' : 'unbanning'} users`);
+      return;
     }
 
     // TODO: fix autoupdate table status
@@ -49,44 +72,60 @@ const UserActions = ({ table }: { table: Table<UserInfo> }) => {
       .map((x) => x.headers)
       .flat();
 
-    const rows = table.getCoreRowModel().rows;
+    const rows = table.getFilteredRowModel().rows;
 
     const csvBlob = getCsvBlob(headers, rows);
     download(csvBlob, 'userData.csv');
   };
 
-  const { mutate: mutateUserStatus } = useMutation({
+  const { mutateAsync: mutateUserStatus, isPending } = useMutation({
     ...userStatusMutation(),
   });
 
   return (
-    <div className="bg-muted rounded-t-lg flex flex-row items-center justify-between py-3 px-4">
+    <div className="bg-muted rounded-t-lg flex flex-wrap gap-3 items-center justify-between py-3 px-4">
       <h2 className="text-xl">User accounts</h2>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 min-w-0">
         <Input
-          placeholder="Search by username..."
-          className="min-w-[300px]"
+          aria-label="Search by username"
+          value={String(table.getColumn('username')?.getFilterValue() ?? '')}
+          placeholder="Search by username"
+          className="w-full sm:w-64"
           onChange={(e) => {
             table.getColumn('username')?.setFilterValue(e.target.value);
           }}
         />
-        <div className="flex flex-row gap-1">
+        <button
+          className="underline"
+          onClick={() => table.resetColumnFilters()}
+        >
+          Clear search
+        </button>
+        <span role="status">
+          {table.getFilteredRowModel().rows.length} users ·{' '}
+          {table.getFilteredSelectedRowModel().rows.length} selected in view
+        </span>
+        <div className="flex flex-wrap gap-1">
           <Button
+            disabled={isPending || !eligible('ban').length}
             variant={'destructive'}
             onClick={() => {
               modifySelectedUsersStatus('ban');
             }}
           >
-            Ban
+            Ban ({eligible('ban').length})
           </Button>
           <Button
+            disabled={isPending || !eligible('unban').length}
             variant={'default'}
             onClick={() => modifySelectedUsersStatus('unban')}
           >
-            Unban
+            Unban ({eligible('unban').length})
           </Button>
         </div>
-        <Button onClick={() => handleExportToCsv()}>Export Data CSV</Button>
+        <Button onClick={() => handleExportToCsv()}>
+          Export filtered CSV ({table.getFilteredRowModel().rows.length})
+        </Button>
       </div>
     </div>
   );

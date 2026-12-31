@@ -8,7 +8,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { InstanceChallengeModalContent } from './instance-challenge-modal-content';
-import { Suspense } from 'react';
+import { Suspense, useRef, useEffect } from 'react';
 import { ChallengeModalContentSkeleton } from '@/components/challenge/skeletons/challenge-modal-content-skeleton';
 
 const InstanceChallengeModal: React.FC = () => {
@@ -16,15 +16,32 @@ const InstanceChallengeModal: React.FC = () => {
   const router = useRouter();
   const challengeName = searchParams.get('instance');
 
+  const last = useRef('');
+  useEffect(() => {
+    if (challengeName) last.current = challengeName;
+  }, [challengeName]);
   const handleClose = () => {
     const params = new URLSearchParams(searchParams.toString());
     params.delete('instance');
-    router.push(`?${params.toString()}`, { scroll: false });
+    router.replace(`?${params.toString()}`, { scroll: false });
   };
 
   return (
-    <Dialog open={!!challengeName} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="p-0 max-w-4xl overflow-hidden">
+    <Dialog
+      open={!!challengeName}
+      onOpenChange={(open) => !open && handleClose()}
+    >
+      <DialogContent
+        onCloseAutoFocus={(ev) => {
+          ev.preventDefault();
+          (
+            document.querySelector<HTMLElement>(
+              '[data-task="' + CSS.escape(last.current) + '"]'
+            ) ?? document.querySelector<HTMLElement>('[aria-current=page]')
+          )?.focus();
+        }}
+        className="p-0 pt-10 sm:max-w-4xl overflow-auto"
+      >
         <DialogTitle className="sr-only">
           {challengeName || 'Instance Challenge'}
         </DialogTitle>

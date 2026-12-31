@@ -29,7 +29,25 @@ const VerifyOtp = () => {
   return (
     <form action={formAction} className="space-y-4 flex flex-col items-center">
       <input type="hidden" name="email" value={email} />
-      <InputOTP defaultValue={state?.inputs?.otp} maxLength={6} name="otp">
+      <p>Enter the six-digit code sent to {email}</p>
+      <button
+        type="button"
+        className="underline"
+        onClick={() => stepper.prevStep()}
+      >
+        Change email or request another code
+      </button>
+      <InputOTP
+        aria-label="Verification code"
+        pattern="[0-9]*"
+        minLength={6}
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        required
+        defaultValue={state?.inputs?.otp}
+        maxLength={6}
+        name="otp"
+      >
         <InputOTPGroup>
           {[...Array(6)].map((_, i) => (
             <InputOTPSlot key={i} index={i} />
@@ -37,16 +55,22 @@ const VerifyOtp = () => {
         </InputOTPGroup>
       </InputOTP>
       {state?.errors?.email && (
-        <p className="text-sm text-destructive">{state.errors.email}</p>
+        <p role="alert" className="text-sm text-destructive">
+          {state.errors.email}
+        </p>
       )}
       {state?.errors?.otp && (
-        <p className="text-sm text-destructive mt-2">{state.errors.otp}</p>
+        <p role="alert" className="text-sm text-destructive mt-2">
+          {state.errors.otp}
+        </p>
       )}
       {state?.errors?.general && (
-        <p className="text-sm text-destructive">{state.errors.general}</p>
+        <p role="alert" className="text-sm text-destructive">
+          {state.errors.general}
+        </p>
       )}
       <Button type="submit" disabled={isPending} className="w-full">
-        {isPending ? <Spinner className="size-4" /> : 'Verify OTP'}
+        {isPending ? 'Working…' : 'Verify code'}
       </Button>
     </form>
   );

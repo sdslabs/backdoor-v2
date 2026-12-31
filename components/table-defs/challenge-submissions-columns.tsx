@@ -6,21 +6,11 @@ import { ChevronDown } from 'lucide-react';
 export const challengeSubmissionsColumns: ColumnDef<Submission>[] = [
   {
     accessorKey: 'username',
-    header: () => (
-      <div className="flex items-center">
-        Username
-        <ChevronDown className="ml-2 h-4 w-4" />
-      </div>
-    ),
+    header: () => <div className="flex items-center">Username</div>,
   },
   {
     accessorKey: 'flag',
-    header: () => (
-      <div className="flex items-center">
-        Flag
-        <ChevronDown className="ml-2 h-4 w-4" />
-      </div>
-    ),
+    header: () => <div className="flex items-center">Result</div>,
     cell: ({ row }) => {
       const { correct, flag } = row.original;
       return (
@@ -30,19 +20,14 @@ export const challengeSubmissionsColumns: ColumnDef<Submission>[] = [
             'font-semibold'
           )}
         >
-          {flag}
+          {correct ? 'Solved' : 'Unsolved'}
         </span>
       );
     },
   },
   {
     accessorKey: 'solvedAt',
-    header: () => (
-      <div className="flex items-center">
-        Solved At
-        <ChevronDown className="ml-2 h-4 w-4" />
-      </div>
-    ),
+    header: () => <div className="flex items-center">Solved At</div>,
     cell: ({ row }) => {
       const date = row.getValue('solvedAt') as Date;
       if (!date) return '-';

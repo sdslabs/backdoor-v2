@@ -43,23 +43,25 @@ export const HintButtons: React.FC<HintButtonsProps> = ({ hints }) => {
       }
       setHintStatuses(statuses);
 
-      for (const hint of hints) {
-        const result = await getHintDetails(hint.id);
-        if (result.success) {
-          setHintStatuses((prev) => ({
-            ...prev,
-            [hint.id]: {
-              isRedeemed: result.data.description !== 'Hint is not taken yet',
-              isLoading: false,
-            },
-          }));
-        } else {
-          setHintStatuses((prev) => ({
-            ...prev,
-            [hint.id]: { isRedeemed: false, isLoading: false },
-          }));
-        }
-      }
+      await Promise.all(
+        hints.map(async (hint) => {
+          const result = await getHintDetails(hint.id);
+          if (result.success) {
+            setHintStatuses((prev) => ({
+              ...prev,
+              [hint.id]: {
+                isRedeemed: result.data.description !== 'Hint is not taken yet',
+                isLoading: false,
+              },
+            }));
+          } else {
+            setHintStatuses((prev) => ({
+              ...prev,
+              [hint.id]: { isRedeemed: false, isLoading: false },
+            }));
+          }
+        })
+      );
     };
 
     fetchHintStatuses();
@@ -156,14 +158,20 @@ export const HintButtons: React.FC<HintButtonsProps> = ({ hints }) => {
                         ) : isHintRedeemed ? (
                           <>
                             <span className="font-semibold">
-                              Hint {index + 1}
+                              Hint {index + 1} ·{' '}
+                              {hintStatuses[hint.id]?.isRedeemed
+                                ? 'Open'
+                                : hint.points + ' pts'}
                             </span>
                           </>
                         ) : (
                           <>
                             <Lock size={14} className="text-muted-foreground" />
                             <span className="font-semibold">
-                              Hint {index + 1}
+                              Hint {index + 1} ·{' '}
+                              {hintStatuses[hint.id]?.isRedeemed
+                                ? 'Open'
+                                : hint.points + ' pts'}
                             </span>
                           </>
                         )}
@@ -180,45 +188,51 @@ export const HintButtons: React.FC<HintButtonsProps> = ({ hints }) => {
         </div>
       </TooltipProvider>
 
-      {isModalOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
-          onClick={() => setIsModalOpen(false)}
-        >
-          <div
-            className="bg-background border rounded-lg p-6 shadow-lg max-w-md w-full mx-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <h2 className="text-lg font-semibold mb-2">Hint</h2>
-            <p className="text-sm mb-4">
-              {isRedeemed
-                ? hintContent
-                : `Do you want to redeem this hint for ${selectedHint?.points} points?`}
-            </p>
-            {errorMessage && (
-              <p className="text-red-500 text-sm mb-4">{errorMessage}</p>
+      <Dialog
+        open={isModalOpen}
+        onOpenChange={(open) => {
+          if (!isRedeeming) setIsModalOpen(open);
+        }}
+      >
+        <DialogContent>
+          <DialogTitle>Hint</DialogTitle>
+          <DialogDescription>
+            Review the point cost before confirming.
+          </DialogDescription>
+          <p className="text-sm mb-4">
+            {isRedeemed
+              ? hintContent
+              : `Do you want to redeem this hint for ${selectedHint?.points} points?`}
+          </p>
+          {errorMessage && (
+            <p className="text-red-500 text-sm mb-4">{errorMessage}</p>
+          )}
+          <div className="flex justify-end gap-2">
+            {isRedeemed ? (
+              <Button onClick={() => setIsModalOpen(false)}>Close</Button>
+            ) : (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => setIsModalOpen(false)}
+                  disabled={isRedeeming}
+                >
+                  Cancel
+                </Button>
+                <Button onClick={handleRedeemHint} disabled={isRedeeming}>
+                  {isRedeeming ? 'Redeeming...' : 'Redeem'}
+                </Button>
+              </>
             )}
-            <div className="flex justify-end gap-2">
-              {isRedeemed ? (
-                <Button onClick={() => setIsModalOpen(false)}>Close</Button>
-              ) : (
-                <>
-                  <Button
-                    variant="outline"
-                    onClick={() => setIsModalOpen(false)}
-                    disabled={isRedeeming}
-                  >
-                    Cancel
-                  </Button>
-                  <Button onClick={handleRedeemHint} disabled={isRedeeming}>
-                    {isRedeeming ? 'Redeeming...' : 'Redeem'}
-                  </Button>
-                </>
-              )}
-            </div>
           </div>
-        </div>
-      )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 };
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from '@/components/ui/dialog';
