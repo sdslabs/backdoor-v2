@@ -1,7 +1,7 @@
 'use client';
 
 import { Badge } from '@/components/ui/badge';
-
+import { DifficultyRating } from '@/components/ui/difficulty-rating';
 import { SolveStatusIcon } from '@/components/ui/solve-status-icon';
 import { InstanceTimer } from './instance-timer';
 import { InstanceResponse } from '@/lib/types/instance';
@@ -26,29 +26,24 @@ const InstanceChallengeCard: React.FC<InstanceChallengeCardProps> = ({
   const hasActiveInstance = instance && instance.instance_id;
 
   return (
-    <button
-      type="button"
-      data-task={name}
-      className="text-left min-w-0 p-4 bg-accent rounded-xl flex flex-col gap-4 cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all"
+    <div
+      className="p-6 bg-accent rounded-xl flex flex-col gap-4 cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all"
       onClick={onClick}
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 flex-wrap">
+      <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h3 className="text-foreground font-display text-xl [overflow-wrap:anywhere]">
+          <h3 className="text-foreground font-display text-2xl line-clamp-1">
             {name}
           </h3>
-          <span className="inline-flex gap-1 items-center text-xs capitalize">
-            <SolveStatusIcon status={solveStatus} />
-            {solveStatus}
-          </span>
+          <SolveStatusIcon status={solveStatus} />
         </div>
         <div className="flex items-center">
-          <span className="whitespace-nowrap pr-2 border-r border-muted-foreground text-sm">
+          <span className="pr-2 border-r border-muted-foreground text-sm">
             {points} points
           </span>
           <span className="pl-2">
-            <span className="capitalize text-sm">{difficulty}</span>
+            <DifficultyRating difficulty={difficulty} />
           </span>
         </div>
       </div>
@@ -64,7 +59,7 @@ const InstanceChallengeCard: React.FC<InstanceChallengeCardProps> = ({
         >
           {hasActiveInstance ? (
             <>
-              <Server className="size-3 " />
+              <Server className="size-3 animate-pulse" />
               <span>Running</span>
               <span className="mx-1">•</span>
               <InstanceTimer
@@ -75,14 +70,14 @@ const InstanceChallengeCard: React.FC<InstanceChallengeCardProps> = ({
           ) : (
             <>
               <Play className="size-3" />
-              <span>Open to start</span>
+              <span>Instance Required</span>
             </>
           )}
         </div>
       </div>
 
       {/* Footer */}
-      <div className="flex flex-wrap gap-2 justify-between items-center">
+      <div className="flex justify-between items-center">
         <div className="flex gap-2 flex-wrap">
           {tags.map((tag) => (
             <Badge key={tag}>{tag}</Badge>
@@ -90,7 +85,7 @@ const InstanceChallengeCard: React.FC<InstanceChallengeCardProps> = ({
         </div>
         <p className="text-accent-foreground text-sm">{solvesNumber} solves</p>
       </div>
-    </button>
+    </div>
   );
 };
 

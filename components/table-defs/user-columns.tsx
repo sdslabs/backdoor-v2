@@ -12,7 +12,7 @@ export const userColumns: ColumnDef<UserInfo>[] = [
       <Checkbox
         checked={table.getIsAllPageRowsSelected()}
         onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all eligible users on this page"
+        aria-label="Select all"
         className="custom-checkbox ml-4"
       />
     ),
@@ -21,7 +21,7 @@ export const userColumns: ColumnDef<UserInfo>[] = [
         checked={row.getIsSelected()}
         disabled={!row.getCanSelect()}
         onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label={'Select ' + row.original.username}
+        aria-label="Select row"
         className="custom-checkbox ml-4"
       />
     ),

@@ -1,17 +1,28 @@
-import { Submission } from '@/lib/types';
+import { Submission, UserSolveResp } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ColumnDef } from '@tanstack/react-table';
+import { ChevronDown } from 'lucide-react';
 
 export const challengeSubmissionsColumns: ColumnDef<Submission>[] = [
   {
     accessorKey: 'username',
-    header: () => <div className="flex items-center">Username</div>,
+    header: () => (
+      <div className="flex items-center">
+        Username
+        <ChevronDown className="ml-2 h-4 w-4" />
+      </div>
+    ),
   },
   {
     accessorKey: 'flag',
-    header: () => <div className="flex items-center">Result</div>,
+    header: () => (
+      <div className="flex items-center">
+        Flag
+        <ChevronDown className="ml-2 h-4 w-4" />
+      </div>
+    ),
     cell: ({ row }) => {
-      const { correct } = row.original;
+      const { correct, flag } = row.original;
       return (
         <span
           className={cn(
@@ -19,14 +30,19 @@ export const challengeSubmissionsColumns: ColumnDef<Submission>[] = [
             'font-semibold'
           )}
         >
-          {correct ? 'Solved' : 'Unsolved'}
+          {flag}
         </span>
       );
     },
   },
   {
     accessorKey: 'solvedAt',
-    header: () => <div className="flex items-center">Solved At</div>,
+    header: () => (
+      <div className="flex items-center">
+        Solved At
+        <ChevronDown className="ml-2 h-4 w-4" />
+      </div>
+    ),
     cell: ({ row }) => {
       const date = row.getValue('solvedAt') as Date;
       if (!date) return '-';

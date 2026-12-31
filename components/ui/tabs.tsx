@@ -56,7 +56,6 @@ function TabsContent({
 }: React.ComponentProps<typeof TabsPrimitive.Content>) {
   return (
     <TabsPrimitive.Content
-      tabIndex={-1}
       data-slot="tabs-content"
       className={cn('flex-1 outline-none', className)}
       {...props}

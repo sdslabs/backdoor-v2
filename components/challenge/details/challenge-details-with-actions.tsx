@@ -1,12 +1,19 @@
 'use client';
 
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
 import {
   challengeDetailsQuery,
   manageChallengeByName,
 } from '@/lib/api/challenge';
-import {} from 'lucide-react';
+import {
+  DownloadIcon,
+  PenIcon,
+  PowerIcon,
+  PowerOffIcon,
+  TrashIcon,
+} from 'lucide-react';
 import { DifficultyRating } from '@/components/ui/difficulty-rating';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
@@ -16,44 +23,76 @@ const ChallengeDetailsWithActions = ({ name }: { name: string }) => {
   const { data: challenge } = useSuspenseQuery(challengeDetailsQuery(name));
   const isDeployed = challenge.deployedStatus.toLowerCase() === 'deployed';
 
+  const handleManageChallengeState = async ({ action }: { action: string }) => {
+    try {
+      // TODO: Remove this when Backend server ChallengeMetaData even when the challen is undeployed
+      if (action.toLowerCase() === 'undeploy') {
+        throw Error('undeploy feature under construction...');
+      } else if (action.toLowerCase() === 'purge') {
+        throw Error('not a good idea to delete a chalenge!!');
+      }
+      const res = await manageChallengeByName({
+        name: challenge.name,
+        action: action,
+      });
+      toast(res.message);
+    } catch (err) {
+      toast.error(`Some error occured: ${err}`);
+    }
+  };
+
   return (
     <div className="bg-accent p-6 rounded-xl w-full space-y-2">
       {/* Header with actions */}
-      <div className="flex flex-wrap items-center justify-between">
-        <div className="flex flex-wrap items-center gap-4">
+      <div className="flex flex-row items-center justify-between">
+        <div className="flex items-center gap-4">
           <h2 className="text-2xl font-display">{challenge.name}</h2>
           <Badge variant={isDeployed ? 'primary' : 'default'}>
             {challenge.deployedStatus}
           </Badge>
         </div>
-        {!isDeployed && (
+        <div className="flex items-center gap-1 text-muted-foreground">
           <Button
-            onClick={async () => {
-              try {
-                const result = await manageChallengeByName({
-                  name: challenge.name,
-                  action: 'deploy',
-                });
-                toast(result.message);
-              } catch {
-                toast.error('Deployment failed');
-              }
+            size="iconSm"
+            variant={'ghost'}
+            onClick={() => {
+              isDeployed
+                ? handleManageChallengeState({
+                    action: 'undeploy',
+                  })
+                : handleManageChallengeState({
+                    action: 'deploy',
+                  });
             }}
           >
-            Deploy challenge
+            {isDeployed ? <PowerOffIcon size={16} /> : <PowerIcon size={16} />}
           </Button>
-        )}
+          <Button size="iconSm" variant={'ghost'}>
+            <PenIcon size={16} />
+          </Button>
+          <Button
+            size="iconSm"
+            variant={'ghost'}
+            onClick={() => {
+              handleManageChallengeState({
+                action: 'purge',
+              });
+            }}
+          >
+            <TrashIcon size={16} />
+          </Button>
+        </div>
       </div>
       {/* Tags with metadata */}
-      <div className="flex flex-wrap items-center justify-between mb-4">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
           {challenge.tags.map((tag) => (
             <Badge key={tag} variant={'default'}>
               {tag}
             </Badge>
           ))}
         </div>
-        <div className="flex flex-wrap items-center">
+        <div className="flex items-center">
           <span className="inline-flex gap-2 pr-2 border-r border-muted-foreground">
             <DifficultyRating difficulty={challenge.difficulty} />{' '}
             {challenge.difficulty}
@@ -70,13 +109,14 @@ const ChallengeDetailsWithActions = ({ name }: { name: string }) => {
       {challenge.assets.length > 0 && (
         <div className="mb-6">
           {challenge.assets.map((asset) => (
-            <div key={asset} className="flex flex-wrap items-center mb-2">
-              <button
-                className="underline"
-                onClick={() => challengeDownloadAssets(challenge.name, asset)}
+            <div key={asset} className="flex items-center mb-2">
+              <a
+                href="#"
+                className="text-primary hover:underline flex items-center"
               >
-                Download {asset}
-              </button>
+                {asset}
+                <DownloadIcon size={16} className="ml-2" />
+              </a>
             </div>
           ))}
         </div>
@@ -87,4 +127,3 @@ const ChallengeDetailsWithActions = ({ name }: { name: string }) => {
 };
 
 export { ChallengeDetailsWithActions };
-import { challengeDownloadAssets } from '@/lib/api/challenge';

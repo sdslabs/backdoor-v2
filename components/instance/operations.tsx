@@ -15,18 +15,7 @@ const modes = {
   ],
 } as const;
 type Mode = keyof typeof modes;
-import { useState } from 'react';
-import {
-  AlertDialog,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogFooter,
-} from '@/components/ui/alert-dialog';
 export function Operations() {
-  const [target, setTarget] = useState<Mode>();
   const cache = useQueryClient();
   const queryKey = ['admin-operations'];
   const state = useQuery({
@@ -63,46 +52,21 @@ export function Operations() {
         <p className="text-sm text-muted-foreground">{modes[mode][1]}</p>
       )}
       <div className="flex flex-wrap gap-2">
-        {(Object.keys(modes) as Mode[])
-          .filter((m) => m !== mode)
-          .map((m) => (
-            <Button
-              key={m}
-              size="sm"
-              disabled={
-                !mode || state.isError || update.isPending || mode === m
-              }
-              variant={m === 'frozen' ? 'destructive' : 'outline'}
-              onClick={() => setTarget(m)}
-            >
-              {update.isPending ? 'Updating…' : modes[m][0]}
-            </Button>
-          ))}
+        {(Object.keys(modes) as Mode[]).map((m) => (
+          <Button
+            key={m}
+            size="sm"
+            disabled={!mode || state.isError || update.isPending || mode === m}
+            variant={m === 'frozen' ? 'destructive' : 'outline'}
+            onClick={() => {
+              if (window.confirm(modes[m][0] + '? ' + modes[m][1]))
+                update.mutate(m);
+            }}
+          >
+            {modes[m][0]}
+          </Button>
+        ))}
       </div>
-      <AlertDialog
-        open={!!target}
-        onOpenChange={(open) => {
-          if (!open) setTarget(undefined);
-        }}
-      >
-        <AlertDialogContent>
-          <AlertDialogTitle>{target && modes[target][0]}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Current state · {mode}. {target && modes[target][1]}
-          </AlertDialogDescription>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={
-                !target || state.isError || update.isPending || mode === target
-              }
-              onClick={() => target && update.mutate(target)}
-            >
-              {target && modes[target][0]}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </section>
   );
 }

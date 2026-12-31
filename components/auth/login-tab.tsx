@@ -8,6 +8,7 @@ import { loginAction } from '@/lib/api/auth/login';
 import { toast } from 'sonner';
 import { redirect } from 'next/navigation';
 import { useAuthStore } from '@/lib/stores/auth-store';
+import { Spinner } from '@/components/ui/spinner';
 
 export default function LoginTab() {
   const [loginState, action, isPending] = useActionState(loginAction, null);
@@ -18,19 +19,7 @@ export default function LoginTab() {
       toast.success('Login successful!');
       setIsLoggedIn(true);
       setRole(loginState.role);
-      const target = new URLSearchParams(location.search).get('continue');
-      redirect(
-        target &&
-          [
-            '/dashboard/challenge',
-            '/dashboard/instances',
-            '/dashboard/profile',
-            '/dashboard/leaderboard',
-            '/profile',
-          ].includes(target)
-          ? target
-          : '/dashboard'
-      );
+      redirect('/dashboard');
     }
   }, [loginState, setIsLoggedIn, setRole]);
 
@@ -46,19 +35,18 @@ export default function LoginTab() {
           />
           <AuthInput
             name="password"
-            autoComplete="current-password"
             label="Password"
             type="password"
             error={loginState?.errors?.password}
             required
           />
           {loginState?.errors?.general && (
-            <p role="alert" className="text-sm text-destructive">
+            <p className="text-sm text-destructive">
               {loginState?.errors?.general}
             </p>
           )}
           <Button type="submit" className="w-full" disabled={isPending}>
-            {isPending ? 'Working…' : 'Login'}
+            {isPending ? <Spinner className="size-4" /> : 'Login'}
           </Button>
         </form>
       </GoogleLogin>

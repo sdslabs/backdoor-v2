@@ -70,8 +70,8 @@ const flattenTimeSeriesData = (
 
 const formatTimestamp = (iso: string) => {
   const date = new Date(iso);
-  return `${date.getUTCHours().toString().padStart(2, '0')}:${date
-    .getUTCMinutes()
+  return `${date.getHours().toString().padStart(2, '0')}:${date
+    .getMinutes()
     .toString()
     .padStart(2, '0')}`;
 };
@@ -102,14 +102,14 @@ export const LeaderboardGraph = () => {
           </p>
         </div>
       ) : (
-        <ResponsiveContainer width="100%" height={260}>
+        <ResponsiveContainer width="100%" height={400}>
           <LineChart data={data}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis
               dataKey="timestamp"
               tickFormatter={formatTimestamp}
               label={{
-                value: 'UTC',
+                value: 'Time',
                 position: 'insideBottomRight',
                 offset: -5,
               }}
@@ -121,9 +121,6 @@ export const LeaderboardGraph = () => {
 
                 return (
                   <div className="bg-popover backdrop-blur-md rounded-lg px-4 py-3 border border-border shadow-md">
-                    <time>
-                      {new Date(payload[0].payload.timestamp).toUTCString()}
-                    </time>
                     {payload.map((entry, index) => (
                       <div
                         key={index}
@@ -152,8 +149,6 @@ export const LeaderboardGraph = () => {
                   dataKey={entry.id}
                   name={entry.username}
                   stroke={playerColors(graphData)[index]}
-                  isAnimationActive={false}
-                  strokeDasharray={index % 2 ? '5 3' : undefined}
                   dot={false}
                 />
               ))}

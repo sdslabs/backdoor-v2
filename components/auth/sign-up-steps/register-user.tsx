@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { AuthInput } from '@/components/ui/auth-input';
 import { Button } from '@/components/ui/button';
+import { Spinner } from '@/components/ui/spinner';
 import { useStepper } from '@/components/ui/stepper';
 import { handleUserRegistration } from '@/lib/api/auth/sign-up';
 import { useEmailStore } from '@/lib/stores/email-store';
@@ -26,16 +26,14 @@ const RegisterUser = () => {
     <div className="flex flex-col items-center w-full">
       <h2 className="text-2xl font-bold">Registration Complete</h2>
       <p className="text-sm text-muted-foreground">
-        <Link className="underline" href="/">
-          Back to sign in
-        </Link>
+        You can now log in with your credentials :)
       </p>
     </div>
   ) : (
     <form action={formAction} className="space-y-4 mx-auto">
       <AuthInput
         name="fullName"
-        label="Full name · At least 3 characters"
+        label="Full Name"
         type="text"
         error={state?.errors?.fullName}
         defaultValue={state?.inputs?.fullName}
@@ -44,7 +42,7 @@ const RegisterUser = () => {
       <input type="hidden" name="email" value={email} />
       <AuthInput
         name="username"
-        label="Username · At least 3 characters"
+        label="Username"
         type="text"
         error={state?.errors?.username}
         defaultValue={state?.inputs?.username}
@@ -52,7 +50,7 @@ const RegisterUser = () => {
       />
       <AuthInput
         name="ssh-key"
-        label="SSH public key · Paste your .pub file only, never a private key"
+        label="SSH Key"
         type="text"
         error={state?.errors?.sshkey}
         defaultValue={state?.inputs?.sshkey}
@@ -60,7 +58,7 @@ const RegisterUser = () => {
       />
       <AuthInput
         name="password"
-        label="Password · 12–128 bytes"
+        label="Password"
         type="password"
         error={state?.errors?.password}
         defaultValue={state?.inputs?.password}
@@ -75,12 +73,10 @@ const RegisterUser = () => {
         required
       />
       {state?.errors?.general && (
-        <p role="alert" className="text-sm text-destructive">
-          {state.errors.general}
-        </p>
+        <p className="text-sm text-destructive">{state.errors.general}</p>
       )}
       <Button type="submit" disabled={isPending} className="w-full">
-        {isPending ? 'Working…' : 'Finish Signup'}
+        {isPending ? <Spinner className="size-4" /> : 'Finish Signup'}
       </Button>
     </form>
   );

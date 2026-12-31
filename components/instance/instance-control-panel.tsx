@@ -62,9 +62,7 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
     },
     onError: (error: Error & { response?: { data?: { error?: string } } }) => {
       const errorMessage =
-        error.response?.data?.error ||
-        error.message ||
-        'Failed to spawn instance';
+        error.response?.data?.error || error.message || 'Failed to spawn instance';
       toast.error(errorMessage);
     },
   });
@@ -92,9 +90,7 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
     },
     onError: (error: Error & { response?: { data?: { error?: string } } }) => {
       const errorMessage =
-        error.response?.data?.error ||
-        error.message ||
-        'Failed to kill instance';
+        error.response?.data?.error || error.message || 'Failed to kill instance';
       toast.error(errorMessage);
     },
   });
@@ -110,11 +106,8 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
       setCheckResult(data);
       if (data.success) {
         toast.success('Challenge solved!');
-        queryClient.invalidateQueries({
-          queryKey: ['challenge', challengeName],
-        });
+        queryClient.invalidateQueries({ queryKey: ['challenge', challengeName] });
         queryClient.invalidateQueries({ queryKey: ['challenges'] });
-        queryClient.invalidateQueries({ queryKey: ['user-instances'] });
         onSolve?.();
       } else {
         toast.error(data.message || 'Check failed');
@@ -122,9 +115,7 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
     },
     onError: (error: Error & { response?: { data?: { error?: string } } }) => {
       const errorMessage =
-        error.response?.data?.error ||
-        error.message ||
-        'Failed to check solution';
+        error.response?.data?.error || error.message || 'Failed to check solution';
       setCheckResult({ message: errorMessage, success: false });
       toast.error(errorMessage);
     },
@@ -140,14 +131,9 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
     ? `ssh -p ${instance.default_port} beast@${instanceSSHHost(instance)}`
     : '';
 
-  const copyConnectionString = async () => {
+  const copyConnectionString = () => {
     if (instance) {
-      try {
-        await navigator.clipboard.writeText(connectionString);
-      } catch {
-        toast.error('Copy failed. Select the SSH command to copy it manually.');
-        return;
-      }
+      navigator.clipboard.writeText(connectionString);
       setCopied(true);
       toast.success('Connection string copied!');
       setTimeout(() => setCopied(false), 2000);
@@ -185,7 +171,7 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
     <div className="flex flex-col gap-4">
       {/* Connection Info */}
       <div className="p-4 bg-green-500/10 border border-green-500/20 rounded-lg">
-        <div className="flex flex-wrap gap-2 items-center justify-between mb-2">
+        <div className="flex items-center justify-between mb-2">
           <span className="text-sm text-muted-foreground">Connection</span>
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">Time left:</span>
@@ -197,14 +183,12 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <code className="min-w-0 break-all select-all flex-1 px-3 py-2 bg-background rounded text-sm font-mono text-foreground">
+          <code className="flex-1 px-3 py-2 bg-background rounded text-sm font-mono text-foreground">
             {connectionString}
           </code>
           <Button
             size="icon"
             variant="outline"
-            aria-label={copied ? 'Copied' : 'Copy SSH command'}
-            title="Copy SSH command"
             onClick={copyConnectionString}
             className="shrink-0"
           >
@@ -218,7 +202,7 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
       </div>
 
       {/* Instance Actions */}
-      <div className="flex flex-col sm:flex-row gap-2">
+      <div className="flex gap-2">
         <Button
           onClick={() => extendMutation.mutate()}
           disabled={isLoading}
@@ -233,14 +217,7 @@ const InstanceControlPanel: React.FC<InstanceControlPanelProps> = ({
           Extend (+5 min)
         </Button>
         <Button
-          onClick={() => {
-            if (
-              window.confirm(
-                'Stop ' + challengeName + '? Unsaved work will be lost.'
-              )
-            )
-              killMutation.mutate();
-          }}
+          onClick={() => killMutation.mutate()}
           disabled={isLoading}
           variant="destructive"
           className="flex-1"

@@ -144,7 +144,7 @@ function ResourceChart({
         </ResponsiveContainer>
       </div>
       <p className="text-xs text-muted-foreground">
-        ━ Usage · ┄ Peak{!cpu && ' · 🟣 Working set'}
+        Usage · Dashed peak{!cpu && ' · Purple working set'}
       </p>
       {!cpu && percent != null && percent >= 90 && (
         <p className="mt-2 text-sm text-destructive">
@@ -190,14 +190,14 @@ function History({ id }: { id: string }) {
           className="ml-auto"
           onClick={() => setPaused((v) => !v)}
         >
-          {paused ? 'Resume live updates' : 'Pause live updates'}
+          {paused ? 'Resume' : 'Pause'}
         </Button>
       </div>
       <p role="status" className="text-xs text-muted-foreground">
-        {paused ? 'Paused' : status} ·{' '}
+        {status} ·{' '}
         {current
           ? 'Last sample ' + new Date(current.timestamp * 1000).toLocaleString()
-          : 'No sample received yet'}{' '}
+          : 'Waiting for samples'}{' '}
         · 30 s collection delay
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
@@ -291,9 +291,7 @@ export function TopInstances({
       </div>
       {!rows.length ? (
         <p className="text-muted-foreground text-sm">
-          {query.isFetching
-            ? 'Loading usage…'
-            : 'No recent samples · Check again after the next 30 s collection interval.'}
+          {query.isFetching ? 'Loading usage…' : 'No recent samples'}
         </p>
       ) : (
         rows

@@ -133,19 +133,18 @@ const Navbar: React.FC = () => {
       </h1>
       <div className="order-last flex w-full flex-wrap items-center gap-1 sm:gap-2 lg:order-none lg:w-auto lg:min-w-0">
         {pages.map((page) => (
-          <Link
-            href={page.href}
-            key={page.label}
-            aria-current={pathname === page.href ? 'page' : undefined}
-            className={cn(
-              'inline-flex items-center gap-2 rounded-md px-2 min-h-10 text-sm max-sm:text-xs max-sm:[&_svg]:hidden hover:bg-muted transition-colors',
-              pathname === page.href
-                ? 'text-primary bg-muted font-bold'
-                : 'text-muted-foreground'
-            )}
-          >
-            <page.icon className="size-4" />
-            {page.label}
+          <Link href={page.href} key={page.label} prefetch>
+            <Button
+              size={'sm'}
+              variant={'ghost'}
+              effect={pathname === page.href ? 'underline' : 'hoverUnderline'}
+              className={cn(
+                'cursor-pointer normal-case text-muted-foreground max-sm:px-2 max-sm:text-xs max-sm:[&_svg]:hidden',
+                pathname === page.href ? 'text-foreground' : ''
+              )}
+            >
+              <page.icon className="w-4 h-4" /> {page.label}
+            </Button>
           </Link>
         ))}
       </div>
@@ -153,14 +152,14 @@ const Navbar: React.FC = () => {
         {sideActions.map((action, index) => {
           if (action.type === 'link') {
             return (
-              <Link
-                href={action.href}
-                key={index}
-                aria-label="Profile"
-                title="Profile"
-                className="rounded-lg p-3 hover:bg-muted"
-              >
-                <action.icon className="size-4" />
+              <Link href={action.href} key={index} aria-label="Profile">
+                <Button
+                  size="icon"
+                  variant={'navSideAction'}
+                  className="rounded-lg"
+                >
+                  <action.icon className="size-4" />
+                </Button>
               </Link>
             );
           } else if (action.type === 'component') {

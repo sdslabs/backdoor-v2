@@ -64,23 +64,7 @@ export function EditAccount({ user }: { user: UserProfile }) {
         )}
       </div>
       {!editing ? (
-        <>
-          <PublicKey value={a.ssh_key} />
-          <p className="text-sm">Key changes apply to new instances only.</p>
-          {!a.ssh_key && (
-            <button
-              className="underline"
-              onClick={() => {
-                setEditing(true);
-                requestAnimationFrame(() =>
-                  document.getElementById('key')?.focus()
-                );
-              }}
-            >
-              Add SSH public key
-            </button>
-          )}
-        </>
+        <PublicKey value={a.ssh_key} />
       ) : (
         <form
           className="space-y-3"
@@ -192,18 +176,8 @@ export function AccountDetails({ username }: { username: string }) {
     ['Rank', u.status === 0 && u.role === 'contestant' ? '#' + u.rank : '—'],
     ['Score', u.score],
     ['Frozen score', a.frozen_score],
-    [
-      'Joined',
-      Number.isFinite(Date.parse(a.created_at))
-        ? new Date(a.created_at).toUTCString()
-        : 'Unavailable',
-    ],
-    [
-      'Updated',
-      Number.isFinite(Date.parse(a.updated_at))
-        ? new Date(a.updated_at).toUTCString()
-        : 'Unavailable',
-    ],
+    ['Joined', new Date(a.created_at).toLocaleString()],
+    ['Updated', new Date(a.updated_at).toLocaleString()],
   ];
   return (
     <section className="min-w-0 space-y-3">

@@ -45,22 +45,12 @@ export const LeaderboardTable = () => {
   });
 
   return (
-    <div id="rankings" className="bg-card text-card-foreground">
+    <div className="bg-card text-card-foreground">
       <div className="flex justify-between items-center p-5 sm:p-8">
         <h2 className="text-2xl font-bold mx-auto">Leaderboard</h2>
       </div>
-      <label className="block p-3">
-        Find player on this page{' '}
-        <input
-          type="search"
-          className="rounded border p-2 max-w-full"
-          onChange={(ev) =>
-            table.getColumn('playerId')?.setFilterValue(ev.target.value)
-          }
-        />
-      </label>
       <DataTable table={table} />
-      <TablePagination unknown table={table} />
+      <TablePagination table={table} />
     </div>
   );
 };

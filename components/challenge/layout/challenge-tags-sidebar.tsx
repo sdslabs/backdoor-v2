@@ -18,20 +18,19 @@ const TAGS: ChallengeTag[] = [
 const ChallengeTagsSidebar = () => {
   const { tag: selectedTag, updateTag } = useChallengeParams();
   return (
-    <div className="md:w-36 md:pr-4 md:sticky top-0 h-full">
-      <div className="md:h-16 flex items-center md:justify-end">
+    <div className="w-36 pr-4 sticky top-0 h-full">
+      <div className="h-16 flex items-center justify-end">
         <h3 className="tracking-widest text-foreground uppercase text-xs">
           Categories
         </h3>
       </div>
-      <div className="flex flex-wrap md:flex-col gap-1 md:gap-4">
+      <div className="flex flex-col gap-4">
         {TAGS.map((tag) => (
-          <button
-            aria-pressed={selectedTag === tag}
+          <div
             key={tag}
             onClick={() => updateTag(tag)}
             className={cn(
-              'min-h-9 px-2 flex flex-col justify-center uppercase text-sm text-right border-r-1',
+              'h-8 px-4 flex flex-col justify-center uppercase text-sm text-right border-r-1',
               'transition-all duration-150 cursor-pointer',
               selectedTag === tag
                 ? 'text-foreground border-r-2 border-primary font-bold'
@@ -39,7 +38,7 @@ const ChallengeTagsSidebar = () => {
             )}
           >
             {tag}
-          </button>
+          </div>
         ))}
       </div>
     </div>

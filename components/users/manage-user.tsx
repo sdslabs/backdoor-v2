@@ -79,11 +79,7 @@ export function ManageUser({ user }: { user: UserInfo }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button
-          aria-label={'Manage ' + user.username}
-          variant="outline"
-          size="sm"
-        >
+        <Button variant="outline" size="sm">
           Manage
         </Button>
       </DialogTrigger>
@@ -143,7 +139,7 @@ export function ManageUser({ user }: { user: UserInfo }) {
         {action ? (
           <div className="space-y-3 border-t pt-4">
             <p>
-              {labels[action]} account <strong>{user.username}</strong>?
+              {labels[action]} for <strong>{user.username}</strong>?
             </p>
             {action === 'archive' && (
               <p className="text-sm">

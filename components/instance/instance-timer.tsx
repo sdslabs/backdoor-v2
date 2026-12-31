@@ -14,7 +14,7 @@ const InstanceTimer: React.FC<InstanceTimerProps> = ({
   onExpire,
   className,
 }) => {
-  const [timeLeft, setTimeLeft] = useState<number>(-1);
+  const [timeLeft, setTimeLeft] = useState<number>(0);
   const [isExpired, setIsExpired] = useState(false);
 
   useEffect(() => {
@@ -25,7 +25,6 @@ const InstanceTimer: React.FC<InstanceTimerProps> = ({
       return diff;
     };
 
-    setIsExpired(calculateTimeLeft() === 0);
     setTimeLeft(calculateTimeLeft());
 
     const timer = setInterval(() => {
@@ -60,7 +59,6 @@ const InstanceTimer: React.FC<InstanceTimerProps> = ({
     return 'text-green-500';
   };
 
-  if (timeLeft < 0) return <span>…</span>;
   if (isExpired) {
     return (
       <span className={cn('font-mono text-destructive', className)}>
@@ -71,7 +69,6 @@ const InstanceTimer: React.FC<InstanceTimerProps> = ({
 
   return (
     <span className={cn('font-mono', getTimerColor(), className)}>
-      {timeLeft < 60 ? 'Ending soon · ' : ''}
       {formatTime(timeLeft)}
     </span>
   );

@@ -28,15 +28,15 @@ const ChallengeDetailsPage = async ({
           <ChallengeDetailsWithActions name={name} />
         </HydrationBoundary>
       </Suspense>
-      <div className="flex flex-col lg:flex-row gap-4">
-        <div className="min-w-0 basis-1/2">
+      <div className="flex flex-row gap-4">
+        <div className="basis-1/2">
           <Suspense fallback={<ChallengeSubmissionTableSkeleton />}>
             <HydrationBoundary state={dehydrate(queryClient)}>
               <ChallengeSubmissionsTable name={name} />
             </HydrationBoundary>
           </Suspense>
         </div>
-        <div className="min-w-0 basis-1/2">
+        <div className="basis-1/2">
           <Suspense fallback={<ChallengeSubmissionsStatisticsSkeleton />}>
             <HydrationBoundary state={dehydrate(queryClient)}>
               <ChallengeSubmissionsStatistics name={name} />

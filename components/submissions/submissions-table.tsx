@@ -22,12 +22,7 @@ const SubmissionsTable = () => {
     pageSize: SUBMISSIONS_TABLE_PAGE_LIMIT,
   });
 
-  const {
-    data: tableData,
-    refetch,
-    isFetching,
-    dataUpdatedAt,
-  } = useSuspenseQuery(
+  const { data: tableData } = useSuspenseQuery(
     submissionsTableQuery({
       page: pagination.pageIndex + 1,
       limit: pagination.pageSize,
@@ -53,18 +48,8 @@ const SubmissionsTable = () => {
   return (
     <div className="w-full p-5">
       <SubmissionsActions table={table} />
-      <p className="my-2 text-sm" suppressHydrationWarning>
-        Updated {new Date(dataUpdatedAt).toUTCString()} ·{' '}
-        <button
-          className="underline"
-          disabled={isFetching}
-          onClick={() => refetch()}
-        >
-          {isFetching ? 'Refreshing…' : 'Refresh'}
-        </button>
-      </p>
       <DataTable table={table} />
-      <TablePagination unknown table={table} />
+      <TablePagination table={table} />
     </div>
   );
 };

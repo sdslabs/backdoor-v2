@@ -1,7 +1,15 @@
 import { ColumnDef } from '@tanstack/react-table';
-import { Submission } from '@/lib/types';
+import { Submission, SubmissionResp } from '@/lib/types';
 
 export const submissionColumns: ColumnDef<Submission>[] = [
+  {
+    accessorKey: 'solvedAt',
+    header: 'Time',
+    cell: ({ row }) => {
+      const date = row.getValue('solvedAt') as Date;
+      return date.toLocaleString();
+    },
+  },
   {
     accessorKey: 'username',
     header: 'Player',
@@ -11,23 +19,12 @@ export const submissionColumns: ColumnDef<Submission>[] = [
     header: 'Challenge',
   },
   {
-    accessorKey: 'correct',
-    header: 'Result',
-    filterFn: 'equals',
-    cell: ({ row }) => (row.original.correct ? 'Solved' : 'Unsolved'),
+    accessorKey: 'category',
+    header: 'Category',
   },
-  {
-    accessorKey: 'solvedAt',
-    header: 'Solved (UTC)',
-    cell: ({ row }) =>
-      row.original.correct && Number.isFinite(row.original.solvedAt.getTime())
-        ? row.original.solvedAt.toUTCString()
-        : '—',
-  },
-  { accessorKey: 'category', header: 'Category' },
   {
     accessorKey: 'points',
-    header: 'Challenge value',
+    header: 'Points',
   },
   {
     accessorKey: 'tags',
